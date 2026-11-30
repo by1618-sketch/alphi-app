@@ -58,3 +58,15 @@ select.inp{appearance:auto}
 @keyframes spop{0%{transform:scale(0) rotate(-40deg)}60%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
 .cnt{font-weight:inherit}
 .fb .qi,.fb svg{animation:pop .45s}
+/* ---- 3D 그림 ---- */
+img.a3{width:1.2em;height:1.2em;object-fit:contain;vertical-align:-.22em;display:inline-block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.opt .em img.a3{width:64px;height:64px}
+.dots img.a3{width:46px;height:46px}.dots.sm img.a3{width:36px;height:36px}
+img.a3.dead{filter:grayscale(1);opacity:.35}
+img.shp{object-fit:contain;filter:drop-shadow(0 4px 0 rgba(35,38,79,.12))}
+.nb img.a3{width:34px;height:34px}
+.hearts img.a3{width:22px;height:22px}
+.rs img.a3{width:56px;height:56px}
+.bm img.a3{width:40px;height:40px}
+.stars img.a3{width:16px;height:16px}
+.pill img.a3{width:20px;height:20px}

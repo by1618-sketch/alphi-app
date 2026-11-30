@@ -31,18 +31,18 @@ function startReview(){const d=S.srs.filter(x=>x.due<=today());if(!d.length){mod
 function startPractice(){closeModal();const b=S.viewBand||S.band||'k',mix=[];for(const s of Object.keys(PATHS))for(const u of ORDER[s][b]){if(u.boss)continue;if(starsOf(u.id)>=1||u.i<2)if(u.gen!=='k_trace'&&u.gen!=='e_trace')mix.push([u.gen,u.p])}
  const u={id:'practice',t:'랜덤 연습',s:'ko',b,gen:'mix',mix,n:8,ic:'🎲',review:true};L=mkLesson(u,makeLesson(u));setQ();go('lesson')}
 /* ---------- 렌더 ---------- */
-function heartsH(){if(!L.limited)return `<div class="hearts" id="hearts">♾️</div>`;return `<div class="hearts" id="hearts">${Array.from({length:L.max},(_,i)=>i<L.hearts?'❤️':'<s>❤️</s>').join('')}</div>`}
+function heartsH(){if(!L.limited)return `<div class="hearts" id="hearts">♾️</div>`;return `<div class="hearts" id="hearts">${Array.from({length:L.max},(_,i)=>i<L.hearts?emi('❤️'):art('r_broken','a3 dead')).join('')}</div>`}
 function lessonHTML(){const u=L.u,q=L.q,pct=Math.round(L.idx/L.qs.length*100);
- const boss=u.boss?`<div class="boss" id="bossbar"><div class="bm">${u.ic}</div><div style="flex:1"><div style="font-size:15px;margin-bottom:4px">${u.t}</div><div class="hp"><i id="hp" style="width:${Math.round((1-L.idx/L.qs.length)*100)}%"></i></div></div></div>`:'';
+ const boss=u.boss?`<div class="boss" id="bossbar"><div class="bm">${emi(u.ic)}</div><div style="flex:1"><div style="font-size:15px;margin-bottom:4px">${u.t}</div><div class="hp"><i id="hp" style="width:${Math.round((1-L.idx/L.qs.length)*100)}%"></i></div></div></div>`:'';
  const head=`<div class="lhead"><button class="x" data-act="quit" aria-label="나가기">✕</button><div class="prog"><i style="width:${pct}%"></i></div>${heartsH()}</div>`;
  return `${head}${boss}<div class="qwrap ${L.fresh?'in':''}">${qHTML(q)}</div>`}
 function qHTML(q){const sayB=q.say?`<button class="say" data-act="say" aria-label="다시 듣기">🔊</button>`:'';
- const stem=`<div class="qhead"><div class="qm" id="qm">${mascot(S.pet,{mood:'think',pose:L.idx%3===0?'point':'chin',hat:S.hat})}</div><div class="stem ${q.stemcls||''}">${q.stem}</div></div>`;
+ const stem=`<div class="qhead"><div class="qm" id="qm">${mascot(S.pet,{mood:q.passage?'read':(q.t==='order'||q.t==='trace')?'write':'think',pose:L.idx%3===0?'point':'chin',hat:S.hat})}</div><div class="stem ${q.stemcls||''}">${q.stem}</div></div>`;
  const bigH=q.big?`<div class="big ${q.bigcls||''}">${q.big}</div>`:'';
  const stage=(bigH||sayB||q.passage)?`<div class="stage">${q.passage?`<div class="passage">${esc(q.passage)}</div>`:''}${bigH}${sayB}</div>`:'';
  if(q.t==='choice'){const cc=q.cols===1?'c1':q.cols===3?'c3':q.cols===2?'':q.opts.length===2?'c1':'';
   const inst=L.u.b==='b'||L.u.b==='k';
-  return `${stem}${stage}<div class="opts ${cc}">${q.opts.map((o,i)=>`<button class="opt ${L.sel===i?'sel':''}" data-act="opt" data-i="${i}">${o}</button>`).join('')}</div>${inst?'':`<div style="height:16px"></div><button class="btn" data-act="check" ${L.sel<0?'disabled':''}>확인</button>`}`}
+  return `${stem}${stage}<div class="opts ${cc}">${q.opts.map((o,i)=>`<button class="opt ${L.sel===i?'sel':''}" data-act="opt" data-i="${i}">${EMAP[o]?`<span class="em">${emi(o)}</span>`:o}</button>`).join('')}</div>${inst?'':`<div style="height:16px"></div><button class="btn" data-act="check" ${L.sel<0?'disabled':''}>확인</button>`}`}
  if(q.t==='order'){const used=new Set(L.slots);return `${stem}${stage}<div class="slots">${L.slots.length?L.slots.map((ti,k)=>`<button class="tile" data-act="untile" data-i="${k}">${esc(q.tiles[ti])}</button>`).join(''):'<span class="mut">여기에 놓아요</span>'}</div><div class="bank">${q.tiles.map((t,i)=>`<button class="tile ${used.has(i)?'used':''}" data-act="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div><button class="btn" data-act="check" ${L.slots.length===q.tiles.length?'':'disabled'}>확인</button>`}
  if(q.t==='num'){return `${stem}${stage}<div style="text-align:center"><div class="ans">${esc(L.entry)||'<span style="color:#CBD3EC">?</span>'}</div></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="opt" data-act="key" data-k="${n}">${n}</button>`).join('')}<button class="opt" data-act="key" data-k="${q.dec?'.':'del'}">${q.dec?'.':'⌫'}</button><button class="opt" data-act="key" data-k="0">0</button><button class="opt" data-act="key" data-k="${q.dec?'del':'ok'}">${q.dec?'⌫':'✔'}</button></div><button class="btn" data-act="check" ${L.entry?'':'disabled'}>확인</button>`}
  if(q.t==='match'){const P=q.pairs;return `${stem}<div class="pairs" style="margin-top:14px"><div class="col">${L.mLo.map(i=>`<button class="opt ${L.mDone.includes(i)?'right dim':''} ${L.mL===i?'sel':''}" data-act="mL" data-i="${i}">${esc(P[i][0])}</button>`).join('')}</div><div class="col">${L.mR.map(i=>`<button class="opt ${L.mDone.includes(i)?'right dim':''}" data-act="mR" data-i="${i}">${esc(P[i][1])}</button>`).join('')}</div></div>`}
@@ -56,13 +56,13 @@ function answer(ok){if(L.fb)return;const q=L.q;L.fb={ok};
  const h=S.hist[today()]=S.hist[today()]||{m:0,q:0,ok:0};h.q++;
  L.combo=ok?(L.combo||0)+1:0;if(ok){S.tot.ok++;sj.ok++;tg.ok++;h.ok++;L.ok++;if(!q._r&&!q._tr)L.first++;SFX.ok();buzz(15);srsUp(q,true);if(L.u.boss){hit()}}
  else{L.hearts=L.limited?L.hearts-1:L.hearts;L.wrongCount++;SFX.no();buzz([40,40,40]);srsAdd(q);if(!q._r&&!q._srs)L.qs.push(Object.assign({},q,{_r:1}));else if(q._srs){}
-  const el=$('#hearts');if(el)el.innerHTML=Array.from({length:L.max},(_,i)=>i<L.hearts?'❤️':'<s>❤️</s>').join('')}
+  const el=$('#hearts');if(el)el.innerHTML=Array.from({length:L.max},(_,i)=>i<L.hearts?emi('❤️'):art('r_broken','a3 dead')).join('')}
  if(q.t==='choice')document.querySelectorAll('.opt').forEach((b,i)=>{b.classList.remove('sel');if(i===q.ans)b.classList.add('right');else if(i===L.selSub&&!ok)b.classList.add('wrong');else b.classList.add('dim')});
  if(q.t==='num'||q.t==='order'||q.t==='match'||q.t==='trace')document.querySelectorAll('.btn').forEach(b=>b.setAttribute('disabled',''));
  if(q.say&&(ok||q.t==='order')){setTimeout(()=>say(q.say,q.lang),500)}
  const dead=!ok&&L.limited&&L.hearts<=0;L.fb.dead=dead;
  const f=document.createElement('div');f.className='fb '+(ok?'good':'bad');f.id='fb';
- const mood=ok?(L.combo>=3?'wow':'cheer'):'sad';const qm=$('#qm');if(qm)qm.innerHTML=mascot(S.pet,{mood:ok?'cheer':'sad',hat:S.hat});
+ const mood=ok?(L.combo>=3?'hooray':pick(['cheer','thumbs'])):'sad';const qm=$('#qm');if(qm)qm.innerHTML=mascot(S.pet,{mood,hat:S.hat});
  const head=ok?(L.combo>=5?`${L.combo}연속! 불빛이 활활!`:L.combo>=3?`${L.combo}연속 정답!`:pick(PRAISE)):pick(OOPS);
  let why=q.why||'';if(!ok&&q.t==='choice')why=`정답: ${q.opts[q.ans].replace(/<[^>]+>/g,' ').trim()||''}${why?'<br>'+why:''}`;if(!ok&&q.t==='order')why=`정답: ${q.answer.join(q.joiner||'')}`;if(!ok&&q.t==='num')why=`정답: ${q.ans}${q.why?'<br>'+q.why:''}`;
  f.innerHTML=`<div class="row" style="gap:12px;align-items:flex-start"><div style="width:62px;flex:none">${mascot(S.pet,{mood,hat:S.hat,size:62})}</div><div style="flex:1"><h3>${head}${ok&&L.combo>=3?'<span class="combo">🔥 '+L.combo+'</span>':''}</h3><p>${why}</p></div></div><button class="btn ${ok?'ok':'no'}" data-act="next">${dead?'어떡하죠…':'계속하기'}</button>`;

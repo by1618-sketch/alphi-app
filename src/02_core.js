@@ -75,7 +75,7 @@ function arms200(P,pose,col){const y=P.fy+34,a=(x,yy,r,cls='')=>`<g class="${cls
  const L0=a(38,y,25),R0=a(162,y,-25);
  switch(pose){case 'up':return a(34,y-56,-30)+a(166,y-56,30);case 'head':return L0+a(150,P.fy-34,40);case 'chin':return L0+a(124,P.fy+30,-50);case 'wave':return L0+a(168,y-50,30,'wave');case 'point':return L0+a(176,y-14,-75);default:return L0+R0}}
 /* 알파이(병아리) — 이미지 + 액세서리 오버레이 */
-const AMOOD={happy:'happy',cheer:'cheer',joy:'cheer',sad:'sad',think:'think',sleepy:'sleepy',wow:'wow'};
+const AMOOD={happy:'happy',cheer:'cheer',joy:'cheer',sad:'sad',think:'think',sleepy:'sleepy',wow:'wow',wave:'wave',thumbs:'thumbs',love:'love',trophy:'trophy',read:'read',write:'write',hooray:'hooray'};
 const stageOf=()=>{const l=lvOf(S.xp);return l<3?1:l<8?2:3};
 function hatA(h,key){const m=ALMAIN[key];if(!m||h==='none'||key==='s1')return '';
  const w=m[2]-m[0],hh=m[3]-m[1],cx=(m[0]+m[2])/2,sc=w/200,top=m[1],ey=top+hh*(key==='s3'?.33:key==='cheer'?.42:.445),ny=top+hh*(key==='s3'?.62:.63);
@@ -148,6 +148,6 @@ const SHAPES={
  '동그라미':'<circle cx="50" cy="50" r="38"/>','네모':'<rect x="14" y="14" width="72" height="72" rx="4"/>','세모':'<path d="M50 12L90 84H10Z" stroke-linejoin="round"/>',
  '직사각형':'<rect x="8" y="24" width="84" height="52" rx="4"/>','별':'<path d="M50 8l11 27 29 3-22 19 7 29-25-15-25 15 7-29L10 38l29-3z" stroke-linejoin="round"/>','하트':'<path d="M50 88C10 58 12 24 32 22 44 21 50 32 50 32S56 21 68 22C88 24 90 58 50 88Z" stroke-linejoin="round"/>',
  '마름모':'<path d="M50 8L90 50 50 92 10 50Z" stroke-linejoin="round"/>','오각형':'<path d="M50 8L92 39 76 88H24L8 39Z" stroke-linejoin="round"/>','육각형':'<path d="M28 12H72L94 50 72 88H28L6 50Z" stroke-linejoin="round"/>','타원':'<ellipse cx="50" cy="50" rx="42" ry="26"/>'};
-function shapeSvg(n,col='#FFC93C',sz=130){return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" fill="${col}" stroke="#23264F" stroke-width="4">${SHAPES[n]}</svg>`}
+function shapeSvg(n,col='#FFC93C',sz=130){if(SHAPEMAP[n])return `<img class="shp" src="${ART[SHAPEMAP[n]]}" width="${sz}" height="${sz}" alt="" draggable="false">`;return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" fill="${col}" stroke="#23264F" stroke-width="4">${SHAPES[n]}</svg>`}
 const fr=(a,b)=>`<span class="fr"><b>${a}</b><i>${b}</i></span>`;
-const dots=(n,e,sm)=>`<div class="dots ${sm?'sm':''}" aria-label="${n}개">${Array.from({length:n},()=>`<span>${e}</span>`).join('')}</div>`;
+const dots=(n,e,sm)=>`<div class="dots ${sm?'sm':''}" aria-label="${n}개">${Array.from({length:n},()=>`<span>${emi(e)}</span>`).join('')}</div>`;

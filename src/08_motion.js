@@ -23,3 +23,4 @@ function anchorEl(){const q=L.q;if(q.t==='choice'){const e=document.querySelecto
 function countUp(el,to,ms=700){if(RM()){el.textContent=to;return}const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function resultFx(){const ss=document.querySelectorAll('.rstars .rs');ss.forEach((s,i)=>{if(s.classList.contains('on'))setTimeout(()=>{s.classList.add('pop');try{tone(660+i*220,.12,'triangle',.18)}catch(e){}},350+i*260)});
  document.querySelectorAll('.cnt').forEach((e,i)=>setTimeout(()=>countUp(e,+e.dataset.n),500+i*120))}
+IC.fire=art('r_fire');IC.lock=art('r_lock');

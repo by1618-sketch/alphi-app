@@ -5,7 +5,7 @@ const optsOf=(a,k,sp,min)=>{const o=numOpts(a,k,sp,min);return {opts:o.map(Strin
 const ALPHA='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const NAT=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
 const EMO=['🍎','⭐','🐥','🍓','🎈','🐟','🚗','🌼','🍪'];
-const em=e=>`<span class="em">${e}</span>`;
+const em=e=>`<span class="em">${emi(e)}</span>`;
 const wlab=w=>`${em(w[2])}<span style="font-size:15px;display:block;margin-top:2px">${w[0]}</span>`;
 const wlabE=w=>`${em(w[2])}<span style="font-size:16px;display:block;margin-top:2px">${w[1]}</span>`;
 const colDot=h=>`<span style="display:inline-block;width:46px;height:46px;border-radius:50%;background:${h};border:4px solid #23264F"></span>`;
