@@ -6,7 +6,7 @@ const r=f=>readFileSync(new URL(`../src/${f}`,import.meta.url),'utf8');
 const missing=readdirSync(new URL('../src/',import.meta.url)).filter(f=>/\.(js|css)$/.test(f)&&![...ORDER_CSS,...ORDER_JS].includes(f));
 if(missing.length)console.warn('빌드 순서에 없는 파일:',missing.join(', '));
 const css=ORDER_CSS.map(r).join('\n'),js=ORDER_JS.map(r).join('\n');
-const pwa=process.argv.includes('--no-pwa')?'':`<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">`;
+const pwa=process.argv.includes('--no-pwa')?'':`<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/favicon.png"><meta name="apple-mobile-web-app-capable" content="yes">`;
 const reg=process.argv.includes('--no-pwa')?'':`<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>`;
 const html=`<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#EAF6FF"><title>알파이 · 글자와 숫자의 섬</title>${pwa}
