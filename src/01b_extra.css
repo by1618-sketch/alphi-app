@@ -79,3 +79,19 @@ img.shp{object-fit:contain;filter:drop-shadow(0 4px 0 rgba(35,38,79,.12))}
 .lwhy{margin-top:10px;font-size:15px;line-height:1.5;color:#3C4374;text-align:left}
 .brk{font-family:Jua,sans-serif;font-size:64px;color:#4D8BFF;margin:6px 0 12px}
 .jumpb{width:100%;margin:0 0 14px}
+/* 하단 잘림 보정: 홈 바 영역 + 팝업 하단 여백 */
+.mbox{max-height:92%;padding-bottom:26px}
+.mbox::after{content:"";display:block;height:6px}
+.learn .lex{padding:12px}
+@media (max-height:700px){.learn .lhd img,.learn .lhd .mas{max-width:56px}.learn .lex{padding:10px}.learn .mut{margin:4px 0 8px}.mbox{padding:16px 16px 22px}}
+.tabs{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#view{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+#view.nonav{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.fb{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.hud{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+/* 한글 줄바꿈: 단어 중간에서 끊기지 않게 */
+body{word-break:keep-all;overflow-wrap:anywhere}
+.big,.opt .em,.slots,.bank,.tile{word-break:normal}
+/* 결과·온보딩 화면: 내용이 길면 박스가 늘어나 하단 버튼이 잘리지 않게 */
+.story{height:auto;min-height:100%}
+.story .art{min-height:120px}
