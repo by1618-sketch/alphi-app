@@ -19,6 +19,7 @@ k_josa(p){const T=p.all?[['은','는'],['이','가'],['을','를'],['과','와']
 k_vocab(){const [w,m]=pick(KVOC);if(rnd(2))return C(`'${w}'의 뜻은?`,m,sample(KVOC.filter(x=>x[1]!==m).map(x=>x[1]),3),{cols:1,why:`${w}: ${m}`,tag:'낱말 뜻',key:'kv'+w});
  return C('뜻에 알맞은 낱말은?',w,sample(KVOC.filter(x=>x[0]!==w).map(x=>x[0]),3),{big:m,bigcls:'t',cols:2,why:`${w}: ${m}`,tag:'낱말 뜻',key:'kw'+w})},
 k_mimic(){const [s,r]=pick(MIMIC);return C('□에 알맞은 흉내 내는 말은?',r,sample(MIMIC.filter(x=>x[1]!==r).map(x=>x[1]),3),{big:s,bigcls:'st',cols:2,say:s.replace('□',r),why:s.replace('□',r),tag:'흉내말',key:'mm'+r})},
+k_lit(p){const pas=pick(LIT_KO.filter(x=>x.lv===p.lv)),[q,r,w]=pick(pas.q);return C(q,r,w,{passage:pas.p,cols:1,say:'',why:`정답: ${r}`,tag:'문학 감상',key:'kl'+pas.p.slice(0,8)+q})},
 k_read(p){const pas=pick(READ_KO.filter(x=>x.lv===p.lv)),[q,r,w]=pick(pas.q);return C(q,r,w,{passage:pas.p,cols:1,say:'',why:`정답: ${r}`,tag:'글 읽기',key:'kr'+q})},
 /* ---- 수학 ---- */
 m_parity(p){const n=rint(1,p.max);if(rnd(2))return C('이 수는 홀수일까요, 짝수일까요?',n%2?'홀수':'짝수',[n%2?'짝수':'홀수'],{big:String(n),cols:2,why:`${n} → ${n%2?'홀수':'짝수'}예요. 2개씩 짝지으면 ${n%2?'하나가 남아요':'남지 않아요'}.`,tag:'홀짝',key:'par'+n});

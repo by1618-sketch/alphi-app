@@ -1,6 +1,6 @@
 /* ===== 교육과정 영역 대응 · 적응형 현황 · 기록 백업/복원 ===== */
 const AREAS={
- ko:[['듣기·말하기',['k_listen_pic']],['읽기',['k_read']],['쓰기',['k_trace','k_word_build','k_sent']],['문법',['k_jamo_hear','k_init','k_syl','k_bat','k_last','k_syl_count','k_cho_quiz','k_odd','k_ant','k_spell','k_hon','k_prov','k_idiom','k_hanja','k_josa','k_vocab','k_mimic']],['문학',[]]],
+ ko:[['듣기·말하기',['k_listen_pic']],['읽기',['k_read']],['쓰기',['k_trace','k_word_build','k_sent']],['문법',['k_jamo_hear','k_init','k_syl','k_bat','k_last','k_syl_count','k_cho_quiz','k_odd','k_ant','k_spell','k_hon','k_prov','k_idiom','k_hanja','k_josa','k_vocab','k_mimic']],['문학',['k_lit']]],
  ma:[['수와 연산',['m_count','m_hear','m_cmp_groups','m_next','m_cmp_num','m_add','m_sub','m_make10','m_place','m_add2','m_mul','m_mul2','m_div','m_frac_pie','m_frac_cmp','m_frac_add','m_dec','m_factor','m_ops','m_gcd','m_round','m_parity','m_money','m_cmp_expr','m_word','m_neg']],['변화와 관계',['m_pattern','m_eq','m_ratio','m_pct']],['도형과 측정',['m_shape','m_clock','m_unit','m_area','m_angle','m_vol','m_elapsed']],['자료와 가능성',['m_bar','m_avg','m_chance']]],
  en:[['이해(듣기·읽기)',['e_letter','e_phonics','e_case','e_listen_sent','e_read','e_word_pic']],['표현(말하기·쓰기)',['e_trace','e_spell','e_sent','e_fill','e_plural','e_past','e_prep','e_wh','e_greet','e_opp','e_voc','e_cal','e_color','e_numword']]]};
 const BLAB={b:'취학 전(영아~4세)',k:'유아~입학 준비(5~7세)',e12:'초등 1~2학년군',e34:'초등 3~4학년군',e56:'초등 5~6학년군'};
