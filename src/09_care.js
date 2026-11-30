@@ -175,3 +175,12 @@ Object.assign(ACT,{mineAdd(){const el=$('#mineIn'),w=((el&&el.value)||'').trim()
 {const _v=VIEWS.result;VIEWS.result=function(){const h=_v.apply(this,arguments),up=Object.keys((L&&L._up)||{}),re=(L&&L._re)||0;if(!up.length&&!re)return h;
   const chips=(re?`<div class="chip" style="background:#FFE9E0;margin:2px">💪 틀렸던 문제 ${re}개를 다시 해냈어요!</div>`:'')+up.map(t=>`<div class="chip" style="background:#FFF6CC;margin:2px">✨ '${t}' 별이 ${['','켜졌어요','더 밝아졌어요','가장 밝게 반짝여요'][L._up[t]]}</div>`).join('');
   return h.replace('<div style="flex:1"></div>',chips+'<div style="flex:1"></div>')}}
+
+/* ===== 지난번보다 나아졌어요: 같은 단원을 다시 풀면 이전 기록과 비교해 보여 준다(떨어졌을 땐 말하지 않는다) ===== */
+{const _f=finish;finish=function(){const u=L.u,id=!u.review&&u.id,rec=id&&S.units[id],prev=rec&&rec.n>0&&rec.a!=null?{a:rec.a,s:rec.s}:null,acc=Math.round(L.first/L.base*100),st=acc>=90?3:acc>=70?2:1;
+  L._cmp=prev?{pa:prev.a,a:acc,ps:prev.s,s:Math.max(prev.s,st)}:null;_f();if(id&&S.units[id]){S.units[id].a=acc;save()}}}
+{const _v=VIEWS.result;VIEWS.result=function(){const h=_v.apply(this,arguments),c=L&&L._cmp;if(!c)return h;let t='';
+  if(c.a>c.pa)t=`📈 지난번 ${c.pa}%보다 ${c.a}%로 올랐어요! (+${c.a-c.pa})`;else if(c.a===100&&c.pa===100)t='💯 지난번에 이어 또 한 번도 안 틀렸어요!';
+  const ex=c.s>c.ps?`⭐ 별이 ${c.ps}개에서 ${c.s}개로 늘었어요!`:'';
+  const chips=(t?`<div class="chip" style="background:#E4F0FF;margin:2px">${t}</div>`:'')+(ex?`<div class="chip" style="background:#FFF6CC;margin:2px">${ex}</div>`:'');
+  return chips?h.replace('<div style="flex:1"></div>',chips+'<div style="flex:1"></div>'):h}}
