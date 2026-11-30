@@ -70,3 +70,12 @@ img.shp{object-fit:contain;filter:drop-shadow(0 4px 0 rgba(35,38,79,.12))}
 .bm img.a3{width:40px;height:40px}
 .stars img.a3{width:16px;height:16px}
 .pill img.a3{width:20px;height:20px}
+/* ---- 배우기 카드 · 쉬는 시간 ---- */
+.learn{text-align:left}.learn .lhd{display:flex;gap:10px;align-items:center}
+.lex{background:#F4F8FF;border:3px dashed #C9D7F5;border-radius:20px;padding:14px;text-align:center}
+.lstem{font-family:Jua,sans-serif;font-size:20px;margin-bottom:6px}
+.lans{display:flex;align-items:center;gap:10px;justify-content:center;background:#E5FAF0;border:3px solid var(--green);border-radius:16px;padding:10px 12px;margin-top:6px}
+.lans .lk{font-size:13px;background:var(--green);color:#fff;border-radius:99px;padding:3px 10px;flex:none}.lans .lav{font-size:22px}.lans .em img.a3{width:56px;height:56px}
+.lwhy{margin-top:10px;font-size:15px;line-height:1.5;color:#3C4374;text-align:left}
+.brk{font-family:Jua,sans-serif;font-size:64px;color:#4D8BFF;margin:6px 0 12px}
+.jumpb{width:100%;margin:0 0 14px}

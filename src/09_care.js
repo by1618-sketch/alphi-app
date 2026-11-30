@@ -1,0 +1,54 @@
+/* ===== 학습 품질 보완: 배우기 카드 · 다시 고르기 · 찍기 감지 · 쉬는 시간 · 점프 테스트 ===== */
+const stripH=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+S.seenLearn=S.seenLearn||{};S.care=S.care||{};
+/* 1) 배우기 카드: 새 단원을 처음 열면 풀이 예시를 먼저 보여 줌 */
+function exampleQ(u){for(let g=0;g<20;g++){const q=GEN[u.gen](u.p||{},u.b);if(q&&q.t!=='trace')return q}return null}
+function exampleHTML(q){let ans='';
+ if(q.t==='choice')ans=q.opts[q.ans];else if(q.t==='num')ans=String(q.ans);else if(q.t==='order')ans=esc(q.answer.join(q.joiner||''));else if(q.t==='match')ans=q.pairs.map(p=>`${esc(p[0])} — ${esc(p[1])}`).join('<br>');
+ const big=q.big?`<div class="big ${q.bigcls||''}" style="margin:6px auto 8px">${q.big}</div>`:'';
+ const pas=q.passage?`<div class="passage" style="text-align:left;max-height:130px;overflow:auto">${esc(q.passage)}</div>`:'';
+ return `<div class="lstem">${q.stem}</div>${pas}${big}<div class="lans"><span class="lk">정답</span><div class="lav">${EMAP[ans]?`<span class="em">${emi(ans)}</span>`:ans}</div></div>${q.why?`<div class="lwhy">💡 ${q.why}</div>`:''}`}
+function learnCard(u,ex){window.__lc={u,q:ex};const sayText=stripH(ex.stem)+'. '+stripH(ex.why||'');
+ modal(`<div class="learn"><div class="lhd"><div style="width:72px;flex:none">${mascot(S.pet,{mood:'read',hat:S.hat})}</div><div><small class="mut">${SUBJ[u.s].n} · 배우기</small><h2 style="margin:2px 0 0">${u.t}</h2></div></div>
+ <p class="mut" style="margin:6px 0 10px">먼저 알파이가 푸는 걸 볼까요? 이렇게 풀어요!</p><div class="lex">${exampleHTML(ex)}</div>
+ <div class="row" style="gap:8px;margin-top:12px"><button class="btn gh sm" style="flex:1" data-act="lcSay">🔊 들어 보기</button><button class="btn gh sm" style="flex:1" data-act="lcMore">다른 예시</button></div>
+ <div style="height:10px"></div><button class="btn ok" data-act="lcGo">알겠어요, 풀어 볼게요!</button></div>`);
+ window.__lcSay=sayText;setTimeout(()=>{if($('.learn'))say(sayText)},300)}
+{const _start=startUnit;startUnit=function(id,force){const u=UNITS[id];
+  if(u&&!force&&!u.boss&&!u.review&&unlocked(u)&&!S.seenLearn[id]&&u.gen!=='mix'&&u.gen!=='k_trace'&&u.gen!=='e_trace'){const ex=exampleQ(u);if(ex){learnCard(u,ex);return}}
+  _start(id)}}
+/* 2) 어린 반: 처음 틀리면 정답을 바로 보여 주지 않고 한 번 더 고르게 함 */
+{const _opt=ACT.opt;ACT.opt=function(d){const q=L&&L.q;if(!q||L.fb)return;const i=+d.i;
+  if((L.u.b==='b'||L.u.b==='k')&&q.t==='choice'&&q.opts.length>=3&&i!==q.ans&&!q._miss){q._miss=1;q._r=1;L.combo=0;SFX.no();buzz(30);
+   const b=document.querySelector(`.opts .opt[data-i="${i}"]`);if(b){b.classList.add('wrong');setTimeout(()=>{b.classList.remove('wrong');b.classList.add('dim')},420)}
+   const qm=$('#qm');if(qm){qm.innerHTML=mascot(S.pet,{mood:'think',hat:S.hat});}
+   toast('아깝다! 한 번 더 골라 볼까? 🤔');if(q.say)setTimeout(()=>say(q.say,q.lang),700);noteFast(false,q);return}
+  _opt(d)}}
+/* 3) 찍기 감지: 문제를 보자마자 연달아 틀리면 천천히 하자고 안내 */
+{const _setQ=setQ;setQ=function(){_setQ();L.qT0=Date.now()}}
+function noteFast(ok,q){const dt=Date.now()-(L.qT0||0),lim=(q.auto&&q.say?1600:0)+(q.passage?2500:900);const fast=dt<lim;
+ if(fast&&!ok){L.fastWrong=(L.fastWrong||0)+1;const h=S.hist[today()]=S.hist[today()]||{m:0,q:0,ok:0};h.fast=(h.fast||0)+1}else if(!fast)L.fastWrong=0;
+ if(L.fastWrong>=2){L.fastWrong=0;setTimeout(()=>{if(!$('#modal'))modal(`<div style="width:110px;margin:0 auto">${mascot(S.pet,{mood:'think',hat:S.hat})}</div><h2>천천히 해도 괜찮아요</h2><p>문제를 끝까지 ${q.say?'듣고':'읽고'} 골라 볼까요?<br>빨리 푸는 것보다 맞히는 게 더 멋져요!</p><button class="btn" data-act="closeModal">좋아요!</button>`)},1100)}}
+{const _answer=answer;answer=function(ok){if(L.fb)return;const q=L.q;if(!q._miss||ok)noteFast(ok,q);_answer(ok)}}
+/* 4) 쉬는 시간: 이어서 오래 하면 레슨이 끝난 뒤 눈 쉬기 안내 */
+function careTick(){const now=Date.now(),c=S.care;if(!c.since||now-(c.last||0)>5*60000)c.since=now;c.last=now}
+function breakDue(){const c=S.care,lim=(S.band==='b'||S.band==='k')?10:15;return c.since&&Date.now()-c.since>=lim*60000}
+{const _s=startUnit;startUnit=function(id,f){careTick();_s(id,f)}}
+{const _finish=finish;finish=function(){careTick();const u=L.u;_finish();
+  if(u.jump)jumpResult(u);
+  if(breakDue()){S.care.since=Date.now();save();setTimeout(breakModal,2600)}}}
+function breakModal(){let n=20;modal(`<div style="width:110px;margin:0 auto">${mascot(S.pet,{mood:'sleepy',hat:S.hat})}</div><h2>잠깐 쉬어 가요 👀</h2><p>오래 집중했어요! 창밖 먼 곳을 바라보며<br>눈을 쉬고, 기지개를 쭉 펴 볼까요?</p><div class="brk" id="brk">${n}</div><button class="btn gh" id="brkbtn" data-act="closeModal" disabled>조금만 기다려요</button>`);
+ const t=setInterval(()=>{n--;const e=$('#brk'),bt=$('#brkbtn');if(!e){clearInterval(t);return}e.textContent=n;if(n<=0){clearInterval(t);e.textContent='✨';if(bt){bt.removeAttribute('disabled');bt.textContent='다 쉬었어요!';bt.className='btn ok'}}},1000)}
+/* 5) 점프 테스트: 이미 아는 내용이면 시험으로 건너뛰기 */
+function jumpUnit(s,b){const list=unitList(s,b).filter(u=>!u.boss&&u.gen!=='k_trace'&&u.gen!=='e_trace');return {id:`jump.${s}.${b}`,s,b,t:`${SUBJ[s].n} 점프 테스트`,ic:'🚀',gen:'mix',mix:list.map(u=>[u.gen,u.p]),n:10,jump:true}}
+function startJump(s,b){careTick();const u=jumpUnit(s,b);L=mkLesson(u,makeLesson(u));L.max=3;L.hearts=3;L.limited=true;setQ();go('lesson')}
+function jumpResult(u){const acc=L.first/L.base;if(acc>=.8){let n=0;for(const x of unitList(u.s,u.b))if(starsOf(x.id)<1){S.units[x.id]={s:1,n:0};n++}save();setTimeout(()=>{modal(`<div style="font-size:60px">🚀</div><h2>점프 성공!</h2><p>${SUBJ[u.s].n} ${bandOf(u.b).n} 단원 ${n}개를 건너뛰었어요.<br>다음 반으로 넘어가 볼까요?</p><button class="btn ok" data-act="closeModal">좋아요</button>`)},1500)}
+ else setTimeout(()=>toast(`정답률 ${Math.round(acc*100)}%예요. 80% 이상이면 건너뛸 수 있어요!`),1500)}
+Object.assign(ACT,{
+ lcGo(){const u=window.__lc&&window.__lc.u;if(!u)return;S.seenLearn[u.id]=1;save();closeModal();try{speechSynthesis.cancel()}catch(e){}startUnit(u.id,true)},
+ lcMore(){const u=window.__lc&&window.__lc.u;if(!u)return;closeModal();const ex=exampleQ(u);if(ex)learnCard(u,ex)},
+ lcSay(){if(window.__lcSay)say(window.__lcSay)},
+ jump(d){const s=d.s,b=d.b;modal(`<div style="font-size:56px">🚀</div><h2>점프 테스트</h2><p>${SUBJ[s].n} ${bandOf(b).n} 문제 10개를 풀어요.<br>80% 이상 맞히면 이 반 단원을 건너뛸 수 있어요.<br><span class="mut">하트는 3개뿐이에요!</span></p><button class="btn yl" data-act="jumpGo" data-s="${s}" data-b="${b}">도전하기</button><div style="height:8px"></div><button class="btn gh" data-act="closeModal">다음에 할게요</button>`)},
+ jumpGo(d){closeModal();startJump(d.s,d.b)},
+ learnAgain(d){const u=UNITS[d.id];if(!u)return;const ex=exampleQ(u);if(ex)learnCard(u,ex)}
+});

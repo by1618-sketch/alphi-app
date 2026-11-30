@@ -10,7 +10,7 @@ const jongOf=s=>{const c=s.charCodeAt(s.length-1)-0xAC00;return c>=0&&c<11172?c%
 const josa=(w,a,b)=>w+(jongOf(w)?a:b);
 const SUBJ={ko:{n:'한글',e:'가',c:'ko'},ma:{n:'수학',e:'π',c:'ma'},en:{n:'영어',e:'A',c:'en'}};
 const BANDS=[
- {id:'b',n:'씨앗반',e:'🌰',d:'영유아 · 소리와 그림 친해지기'},
+ {id:'b',n:'씨앗반',e:'🌰',d:'만 2~4세 · 보호자와 함께 소리·그림 놀이'},
  {id:'k',n:'새싹반',e:'🌱',d:'5~7세 · 글자와 숫자 첫걸음'},
  {id:'e12',n:'줄기반',e:'🌿',d:'초등 1~2학년'},
  {id:'e34',n:'나무반',e:'🌳',d:'초등 3~4학년'},
