@@ -15,7 +15,7 @@ P.en.e12.push(['요일과 달','📅','e_cal',{mode:'both'}],['듣고 문장 고
 P.en.e34.push(['과거형 동사','⏪','e_past',{}],['의문사 골라 쓰기','❓','e_wh',{}],['듣고 문장 고르기 2','🎧','e_listen_sent',{hard:1}],['짧은 글 읽기 2','📖','e_read',{lv:2}]);
 P.en.e56.push(['과거형 · 복수형','⏪','e_past',{}],['의문사 마스터','❓','e_wh',{}],['듣고 문장 고르기 3','🎧','e_listen_sent',{hard:1}],['긴 글 읽기','📖','e_read',{lv:3}]);
 P.en.b.push(['탈것 단어','🚗','e_word_pic',{cat:'탈것',dir:'listen'}],['자연 단어','🌤️','e_word_pic',{cat:'자연',dir:'listen'}]);
-P.ma.b.push(['10까지 세어요','🔟','m_count',{max:10}],['숫자 소리 듣기 2','👂','m_hear',{max:10}]);
+P.ma.b.push(['별과 하트 도형','⭐','m_shape',{pool:5}],['10까지 세어요','🔟','m_count',{max:10}],['숫자 소리 듣기 2','👂','m_hear',{max:10}]);
 P.ko.b.push(['동물 소리 맞히기','🐶','k_animal_sound',{}]);
 const UNITS={};const ORDER={};
 for(const s of Object.keys(PATHS)){ORDER[s]={};for(const b of Object.keys(PATHS[s])){const raw=PATHS[s][b];
