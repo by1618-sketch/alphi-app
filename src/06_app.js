@@ -49,7 +49,7 @@ parent(){if(!PAROK){const a=rint(3,9),b=rint(3,9),o=numOpts(a*b,4,6,1);return `$
   <div class="rowkv"><span>소리 내어 읽어주기</span><button class="sw ${S.set.voice?'on':''}" data-act="tog" data-k="voice" aria-label="읽어주기"></button></div>
   <div class="rowkv"><span>하루 학습 시간 제한</span><select class="inp" style="width:120px;padding:8px;font-size:16px" data-act="limit">${[0,10,15,20,30,45].map(n=>`<option value="${n}" ${S.set.limit===n?'selected':''}>${n?n+'분':'없음'}</option>`).join('')}</select></div>
   <div class="rowkv"><span>학습 반</span><select class="inp" style="width:140px;padding:8px;font-size:16px" data-act="setband">${BANDS.map(b=>`<option value="${b.id}" ${S.band===b.id?'selected':''}>${b.n}</option>`).join('')}</select></div>
-  <div style="height:10px"></div><button class="btn gh sm" style="width:100%" data-act="lockParent">보호자 화면 잠그기</button><div style="height:10px"></div><button class="btn no sm" style="width:100%" data-act="reset">학습 기록 모두 지우기</button></div>`},
+  <div style="height:10px"></div><button class="btn gh sm" style="width:100%" data-act="lockParent">보호자 화면 잠그기</button><div style="height:10px"></div><button class="btn no sm" style="width:100%" data-act="reset">학습 기록 모두 지우기</button></div><p class="mut" style="text-align:center;font-size:12px;margin:4px 0 8px">앱 버전 ${window.ALPHI_BUILD||'미리보기'}</p>`},
 lesson(){return lessonHTML()},
 result(){const r=L.res,u=L.u,rows=[[IC.piece,`알파이 조각 +<b class="cnt" data-n="${r.pc}">0</b>`],['✨',`경험치 +<b class="cnt" data-n="${r.xp}">0</b> XP`],['⏱️',`${Math.max(1,Math.round(r.secs/60))}분 학습`]];
  const nxt=!u.review&&unitList(u.s,u.b)[u.i+1];
