@@ -134,3 +134,6 @@ function dayEndModal(){S.day.shown=true;save();const n=S.day.lessons,ok=S.day.ok
  modal(`<div style="width:120px;margin:0 auto">${mascot(S.pet,{mood:'sleepy',hat:S.hat})}</div><h2>오늘 목표 끝! 🎉</h2><p>레슨 ${n}개, 정답 ${ok}개를 해냈어요.<br>${effStreak()>1?`${effStreak()}일 연속 불꽃도 이어졌어요 🔥<br>`:''}쉬는 것도 공부의 일부예요. 내일 또 만나요!</p><button class="btn ok" data-act="dayBye">내일 또 만나요</button><div style="height:10px"></div><button class="btn gh" data-act="closeModal">조금 더 해 볼래요</button>`)}
 Object.assign(ACT,{dayBye(){closeModal();toast('알파이도 쉬러 갈게요 💤')}});
 {const _r=render;render=function(){_r();if(cur.v==='home'&&dayGoalDone()&&!S.day.shown&&!$('#modal'))setTimeout(()=>{if(cur.v==='home'&&!$('#modal')&&!S.day.shown)dayEndModal()},700)}}
+
+/* 브라우저가 저장 공간을 임의로 지우지 않도록 '영구 저장'을 한 번 요청 */
+{const _f2=finish;finish=function(){_f2();try{if(!S.persistAsked&&navigator.storage&&navigator.storage.persist){S.persistAsked=1;navigator.storage.persist().catch(()=>{});save()}}catch(e){}}}

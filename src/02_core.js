@@ -26,7 +26,8 @@ let S;
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(DEF(),JSON.parse(r))}catch(e){}
  if(!S)S=DEF();const d=DEF();for(const k of ['set','own','day','tot','subj'])S[k]=Object.assign({},d[k],S[k]);
  if(S.day.k!==dkey())S.day={k:dkey(),lessons:0,ok:0,rev:0,box:false}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let SAVEWARN=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!SAVEWARN){SAVEWARN=1;setTimeout(()=>{try{toast('이 기기에서는 기록을 저장할 수 없어요. 사생활 보호 모드라면 끄고 다시 열어 주세요')}catch(_){}},400)}}}
 const lvOf=xp=>Math.floor(Math.sqrt(xp/30))+1, lvNeed=l=>30*l*l;
 
 /* ---------- 사운드 · 음성 ---------- */
