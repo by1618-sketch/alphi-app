@@ -105,3 +105,5 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .skybtn{border:0;cursor:pointer}.twk{animation:glow 1.8s ease-in-out infinite}
 /* 정답 창이 떠 있어도 마지막 보기까지 스크롤해서 볼 수 있게 */
 #app:has(#fb) .qwrap{padding-bottom:210px}
+/* 터치 영역 최소 44px (접근성) */
+.btn.sm,.bands button,.seg button,.lhead .x{min-height:44px}.lhead .x{min-width:44px}
