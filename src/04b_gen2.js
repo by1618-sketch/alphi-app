@@ -76,3 +76,5 @@ function fixJosa(str){if(typeof str!=='string')return str;
   const has=jg>0;switch(j){case '은(는)':return has?'은':'는';case '이(가)':return has?'이':'가';case '을(를)':return has?'을':'를';case '와(과)':return has?'과':'와';case '으로(로)':return has&&jg!==8?'으로':'로';default:return has?'이라고':'라고'}})}
 function fixDeep(v){if(typeof v==='string')return fixJosa(v);if(Array.isArray(v))return v.map(fixDeep);if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=fixDeep(v[k])}return v}
 for(const k of Object.keys(GEN)){const f=GEN[k];GEN[k]=function(){return fixDeep(f.apply(this,arguments))}}
+/* 작은 단원에서 같은 문제가 연달아 나오지 않게 순서를 펴 줌 */
+{const _ml=makeLesson;makeLesson=function(){const qs=_ml.apply(this,arguments),pool=qs.slice(),r=[];while(pool.length){let i=pool.findIndex(x=>!r.length||x.key!==r[r.length-1].key);r.push(pool.splice(i<0?0:i,1)[0])}return r}}

@@ -85,3 +85,11 @@ function pinKey(k){if(!PIN)PIN={step:S.pin?'enter':'new',buf:'',first:'',err:''}
   save();render()}}
 function pinRecover(){const el=$('#rcin');const v=((el&&el.value)||'').trim().toUpperCase();if(!S.pin){PIN=null;render();return}
  if(v.length===8&&pinHash(v,S.pin.s)===S.pin.r){S.pin=null;S.pinFail={n:0,until:0};save();PIN=null;toast('코드가 맞아요. 새 비밀번호를 만들어 주세요');render()}else{SFX.no();PIN.err='코드가 맞지 않아요.';render()}}
+
+/* ===== 백업 알림: 기록이 쌓였는데 일주일 넘게 백업을 안 했으면 부모 탭에 점을 띄움 ===== */
+const backupDue=()=>S.tot&&S.tot.q>=40&&(!S.bk||Date.now()-S.bk>7*864e5);
+for(const k of ['bkCopy','bkFile']){const f=ACT[k];if(f)ACT[k]=function(){S.bk=Date.now();save();return f.apply(this,arguments)}}
+{const _bc=backupCard;backupCard=function(){const due=backupDue(),days=S.bk?Math.floor((Date.now()-S.bk)/864e5):null;
+  const note=due?`<div style="background:#FFF3D6;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.5">⚠️ ${days===null?'아직 백업한 적이 없어요.':`마지막 백업이 ${days}일 전이에요.`} 지금까지 푼 문제 ${S.tot.q}개의 기록이 이 기기에만 있어요.</div>`:'';
+  return _bc().replace('<h3 style="margin-bottom:6px">기록 백업 · 옮기기</h3>','<h3 style="margin-bottom:6px">기록 백업 · 옮기기</h3>'+note)}}
+{const _r=render;render=function(){_r();const b=document.querySelector('.tab[data-v="parent"]');if(b)b.classList.toggle('dot',!!backupDue())}}
