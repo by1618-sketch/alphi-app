@@ -103,3 +103,5 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .pinpad{max-width:300px;margin:8px auto 0}.pinpad .opt{min-height:62px}.pinpad .opt[disabled]{opacity:.4}
 .tab{position:relative}.tab.dot::after{content:'';position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;background:#FF5C5C;border:2px solid #fff}
 .skybtn{border:0;cursor:pointer}.twk{animation:glow 1.8s ease-in-out infinite}
+/* 정답 창이 떠 있어도 마지막 보기까지 스크롤해서 볼 수 있게 */
+#app:has(#fb) .qwrap{padding-bottom:210px}

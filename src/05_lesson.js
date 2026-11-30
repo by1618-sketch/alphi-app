@@ -64,7 +64,7 @@ function answer(ok){if(L.fb)return;const q=L.q;L.fb={ok};
  const f=document.createElement('div');f.className='fb '+(ok?'good':'bad');f.id='fb';
  const mood=ok?(L.combo>=3?'hooray':pick(['cheer','thumbs'])):'sad';const qm=$('#qm');if(qm)qm.innerHTML=mascot(S.pet,{mood,hat:S.hat});
  const head=ok?(L.combo>=5?`${L.combo}연속! 불빛이 활활!`:L.combo>=3?`${L.combo}연속 정답!`:pick(PRAISE)):pick(OOPS);
- let why=q.why||'';if(!ok&&q.t==='choice')why=`정답: ${q.opts[q.ans].replace(/<[^>]+>/g,' ').trim()||''}${why?'<br>'+why:''}`;if(!ok&&q.t==='order')why=`정답: ${q.answer.join(q.joiner||'')}`;if(!ok&&q.t==='num')why=`정답: ${q.ans}${q.why?'<br>'+q.why:''}`;
+ let why=q.why||'';if(!ok&&q.t==='choice'&&!/^정답/.test(why))why=`정답: ${q.opts[q.ans].replace(/<[^>]+>/g,' ').trim()||''}${why?'<br>'+why:''}`;if(!ok&&q.t==='order')why=`정답: ${q.answer.join(q.joiner||'')}`;if(!ok&&q.t==='num')why=`정답: ${q.ans}${q.why?'<br>'+q.why:''}`;
  f.innerHTML=`<div class="row" style="gap:12px;align-items:flex-start"><div style="width:62px;flex:none">${mascot(S.pet,{mood,hat:S.hat,size:62})}</div><div style="flex:1"><h3>${head}${ok&&L.combo>=3?'<span class="combo">🔥 '+L.combo+'</span>':''}</h3><p>${why}</p></div></div><button class="btn ${ok?'ok':'no'}" data-act="next">${dead?'어떡하죠…':'계속하기'}</button>`;
  $('#app').appendChild(f);save()}
 function hit(){const b=$('#bossbar'),hp=$('#hp');SFX.hit();if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)}if(hp)hp.style.width=Math.max(0,Math.round((1-(L.idx+1)/L.qs.length)*100))+'%'}
