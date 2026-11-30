@@ -11,7 +11,6 @@ const BUILD=new Date(Date.now()+9*3600e3).toISOString().slice(0,16).replace('T',
 const reg=process.argv.includes('--no-pwa')?'':`<script>window.ALPHI_BUILD='${BUILD}';if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){let r0=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(r0&&!sessionStorage.getItem('alphi_rl')){sessionStorage.setItem('alphi_rl','1');location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{g.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')g.update()})}).catch(()=>{}))}</script>`;
 const html=`<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#EAF6FF"><title>알파이 · 글자와 숫자의 섬</title>${pwa}
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>${css}</style></head><body><script>
 (()=>{${js}})();
 </script>${reg}</body></html>`;

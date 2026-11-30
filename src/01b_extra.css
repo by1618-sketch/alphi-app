@@ -98,3 +98,6 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 
 /* 어린 반(씨앗·새싹): 보기를 크게, 누르기 쉽게 */
 .qwrap.band-b .opts,.qwrap.band-k .opts{gap:16px}.qwrap.band-b .opt,.qwrap.band-k .opt{min-height:104px;font-size:32px;border-radius:24px}.qwrap.band-b .opt .em img.a3,.qwrap.band-k .opt .em img.a3{width:76px;height:76px}
+/* 보호자 비밀번호 */
+.pdots{display:flex;gap:14px;justify-content:center;margin:6px 0}.pdots i{width:18px;height:18px;border-radius:50%;border:3px solid #9DA6CF;background:#fff;transition:.12s}.pdots i.on{background:var(--blue);border-color:var(--blue);transform:scale(1.1)}
+.pinpad{max-width:300px;margin:8px auto 0}.pinpad .opt{min-height:62px}.pinpad .opt[disabled]{opacity:.4}

@@ -52,3 +52,36 @@ Object.assign(ACT,{
  jumpGo(d){closeModal();startJump(d.s,d.b)},
  learnAgain(d){const u=UNITS[d.id];if(!u)return;const ex=exampleQ(u);if(ex)learnCard(u,ex)}
 });
+
+/* ===== 보호자 잠금: 보호자가 직접 정한 4자리 비밀번호 + 복구 코드 + 실패 시 잠금 ===== */
+let PIN=null;
+const h53=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const pinHash=(v,salt)=>{let x=salt+':'+v;for(let i=0;i<500;i++)x=h53(x,i);return x};
+const RC_CH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function newRC(){let r='';for(let i=0;i<8;i++)r+=RC_CH[rnd(RC_CH.length)];return r}
+function pinLockLeft(){const f=S.pinFail||{};return Math.max(0,Math.ceil(((f.until||0)-Date.now())/1000))}
+function pinDots(n){return `<div class="pdots">${[0,1,2,3].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}
+function pinPad(dis){return `<div class="pad pinpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="opt" data-act="pinKey" data-k="${n}" ${dis?'disabled':''}>${n}</button>`).join('')}<span></span><button class="opt" data-act="pinKey" data-k="0" ${dis?'disabled':''}>0</button><button class="opt" data-act="pinKey" data-k="del" ${dis?'disabled':''}>⌫</button></div>`}
+function pinView(){const hud=HUD();
+ if(PIN&&PIN.step==='saved')return `${hud}<div class="card" style="text-align:center"><div style="font-size:44px">🔑</div><h2>복구 코드를 적어 두세요</h2><p class="mut" style="margin:6px 0 12px">비밀번호를 잊었을 때 이 코드로 다시 열 수 있어요.<br>이 화면에서만 보여 드려요.</p><div class="big t" style="letter-spacing:4px;margin-bottom:14px">${PIN.rc}</div><button class="btn ok" data-act="pinSaved">적어 두었어요</button></div>`;
+ if(PIN&&PIN.step==='recover')return `${hud}<div class="card" style="text-align:center"><div style="font-size:44px">🔑</div><h2>복구 코드 입력</h2><p class="mut" style="margin:6px 0 12px">처음 비밀번호를 만들 때 받은 8자리 코드예요.</p><input class="inp" id="rcin" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-align:center;letter-spacing:3px;text-transform:uppercase" placeholder="코드 8자리"><p class="mut" style="color:#D63E3E;min-height:20px;margin:8px 0">${PIN.err||''}</p><button class="btn ok" data-act="pinRecover">확인</button><div style="height:8px"></div><button class="btn gh sm" data-act="pinBack">뒤로</button><div style="height:8px"></div><button class="btn gh sm" data-act="pinWipeAsk">코드도 잃어버렸어요</button></div>`;
+ const mode=!S.pin?(PIN&&PIN.step==='confirm'?'confirm':'new'):'enter';PIN=PIN||{step:mode,buf:'',first:'',err:''};PIN.step=mode;
+ const left=mode==='enter'?pinLockLeft():0;
+ const title=mode==='new'?'보호자 비밀번호 만들기':mode==='confirm'?'한 번 더 입력해 주세요':'보호자 확인';
+ const sub=mode==='new'?'아이가 모르는 숫자 4개를 정해 주세요.<br>설정·기록·백업은 이 비밀번호로 지켜요.':mode==='confirm'?'같은 숫자를 다시 눌러 주세요.':left?`너무 많이 틀렸어요. <b>${Math.floor(left/60)}분 ${left%60}초</b> 뒤에 다시 해 보세요.`:'비밀번호 4자리를 눌러 주세요.';
+ return `${hud}<div class="card" style="text-align:center"><div style="font-size:44px">🔒</div><h2>${title}</h2><p class="mut" style="margin:6px 0 10px">${sub}</p>${pinDots(PIN.buf.length)}<p class="mut" style="color:#D63E3E;min-height:20px;margin:6px 0">${PIN.err||''}</p>${pinPad(!!left)}${mode==='enter'?`<button class="btn gh sm" style="margin-top:10px" data-act="pinForgot">비밀번호를 잊었어요</button>`:''}</div>`}
+function pinKey(k){if(!PIN)PIN={step:S.pin?'enter':'new',buf:'',first:'',err:''};if(PIN.step==='enter'&&pinLockLeft())return;SFX.tap();
+ if(k==='del'){PIN.buf=PIN.buf.slice(0,-1);PIN.err='';render();return}
+ if(PIN.buf.length>=4)return;PIN.buf+=k;
+ if(PIN.buf.length<4){render();return}
+ const v=PIN.buf;
+ if(PIN.step==='new'){PIN={step:'confirm',buf:'',first:v,err:''};render();return}
+ if(PIN.step==='confirm'){if(v!==PIN.first){PIN={step:'new',buf:'',first:'',err:'두 번 입력한 숫자가 달라요. 다시 만들어 주세요.'};SFX.no();render();return}
+  const salt=Math.random().toString(36).slice(2,10),rc=newRC();S.pin={s:salt,h:pinHash(v,salt),r:pinHash(rc,salt)};S.pinFail={n:0,until:0};save();PIN={step:'saved',rc};render();return}
+ if(PIN.step==='enter'){const ok=pinHash(v,S.pin.s)===S.pin.h;
+  if(ok){S.pinFail={n:0,until:0};save();PAROK=true;PIN=null;SFX.ok();render();return}
+  const f=S.pinFail=S.pinFail||{n:0,until:0};f.n++;SFX.no();buzz(60);PIN.buf='';
+  if(f.n>=5){f.until=Date.now()+Math.min(60,5*Math.pow(2,Math.floor(f.n/5)-1))*60000;PIN.err='';const t=setInterval(()=>{if(cur.v!=='parent'||PAROK||!S.pin||!PIN||PIN.step!=='enter'){clearInterval(t);return}if(!pinLockLeft()){clearInterval(t);PIN.buf='';PIN.err=''}render()},1000)}else PIN.err=`맞지 않아요. (${5-f.n}번 남았어요)`;
+  save();render()}}
+function pinRecover(){const el=$('#rcin');const v=((el&&el.value)||'').trim().toUpperCase();if(!S.pin){PIN=null;render();return}
+ if(v.length===8&&pinHash(v,S.pin.s)===S.pin.r){S.pin=null;S.pinFail={n:0,until:0};save();PIN=null;toast('코드가 맞아요. 새 비밀번호를 만들어 주세요');render()}else{SFX.no();PIN.err='코드가 맞지 않아요.';render()}}
