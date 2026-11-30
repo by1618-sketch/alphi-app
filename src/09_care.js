@@ -142,3 +142,25 @@ Object.assign(ACT,{dayBye(){closeModal();toast('알파이도 쉬러 갈게요 �
 {const roll=()=>{if(S.day.k!==dkey()){S.day={k:dkey(),lessons:0,ok:0,rev:0,box:false};save();return true}return false};
  const _r=render;render=function(){roll();_r()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.day.k!==dkey()&&cur.v==='home')render()})}
+
+/* ===== 우리 아이 낱말: 부모가 가족·동네·친구 이름을 넣으면 그걸로 문제가 만들어진다 ===== */
+const MINE_MAX=12,MINE_MIN=3,mineWords=()=>((S.mine&&S.mine.words)||[]).filter(w=>/^[가-힣]{1,5}$/.test(w));
+const mineHas=()=>mineWords().length>=MINE_MIN;
+GEN.k_mine=function(p,b){const mw=mineWords(),pad=sample(WORDS.map(x=>x[0]).filter(x=>!mw.includes(x)),6),pickOthers=(w,n,f)=>{const o=[...new Set([...sample(mw.filter(x=>x!==w&&f(x)),n),...pad.filter(f)])].filter(x=>x!==w);return o.slice(0,n)};
+ const w=pick(mw),kind=pick(b==='b'?['first','hear','cnt']:['first','hear','cnt','head','last']),nopt=b==='b'?2:3;
+ if(kind==='first'){const ini=choOf(w[0]);const wr=pickOthers(w,nopt,x=>choOf(x[0])!==ini);if(wr.length<nopt)return null;return C(`'${ini}' 소리로 시작하는 낱말은?`,w,wr,{say:ini==='ㅇ'?'':w,why:`'${w}'은(는) '${ini}'으로 시작해요.`,tag:'우리 낱말',key:'mf'+w})}
+ if(kind==='hear'){const wr=pickOthers(w,nopt,()=>true);return C('잘 듣고 알맞은 낱말을 찾아요',w,wr,{say:w,auto:1,why:`'${w}'이에요.`,tag:'우리 낱말',key:'mh'+w})}
+ if(kind==='cnt'){const n=w.length;return Object.assign({t:'choice',stem:`'${w}'은(는) 몇 글자일까요?`,big:`<span style="font-size:1.4em">${w}</span>`,say:w,why:`'${w}'은(는) ${n}글자예요.`,tag:'우리 낱말',key:'mc'+w},optsOf(n,b==='b'?3:4,2,1))}
+ if(kind==='head'){if(w.length<2)return null;const f=w[0],wr=sample([...new Set(mw.join('').split('').concat(pad.join('').split('')))].filter(c=>c!==f),nopt);return C(`'${w}'의 첫 글자는?`,f,wr,{say:w,why:`'${w}'의 첫 글자는 '${f}'이에요.`,tag:'우리 낱말',key:'mg'+w})}
+ if(w.length<2)return null;const l=w[w.length-1],wr=sample([...new Set(mw.join('').split('').concat(pad.join('').split('')))].filter(c=>c!==l),nopt);return C(`'${w}'의 마지막 글자는?`,l,wr,{say:w,why:`'${w}'의 마지막 글자는 '${l}'이에요.`,tag:'우리 낱말',key:'ml'+w})};
+{const f=GEN.k_mine;GEN.k_mine=function(){const q=f.apply(this,arguments);return q?fixDeep(q):q}}
+function startMine(){if(!mineHas()){toast(`부모 화면에서 낱말을 ${MINE_MIN}개 이상 넣어 주세요`);return}
+ const b=S.viewBand||S.band||'k',u={id:'mine',t:'우리 집 낱말',s:'ko',b,gen:'k_mine',n:8,ic:'👪',review:true};L=mkLesson(u,makeLesson(u));L.limited=false;setQ();go('lesson')}
+function mineCard(){const ws=mineWords();return `<div class="card"><h3 style="margin-bottom:6px">우리 아이 낱말 👪</h3><div class="mut" style="line-height:1.5;margin-bottom:10px">가족·동네·친구·좋아하는 것 이름을 넣어 주세요(한글 1~5글자, ${MINE_MIN}개 이상). 아이가 자기 이름으로 글자 공부를 해요. 입력한 낱말은 이 폰에만 저장돼요.</div>
+ <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${ws.map(w=>`<button class="btn sm gh" data-act="mineDel" data-w="${w}" aria-label="${w} 지우기">${w} ✕</button>`).join('')||'<span class="mut">아직 없어요</span>'}</div>
+ ${ws.length<MINE_MAX?`<div style="display:flex;gap:8px"><input class="inp" id="mineIn" maxlength="5" placeholder="예: 서준" style="font-size:18px;padding:10px"><button class="btn sm" data-act="mineAdd" style="flex:none">추가</button></div>`:`<div class="mut">최대 ${MINE_MAX}개예요</div>`}
+ ${mineHas()?`<button class="btn sm ok" data-act="mineGo" style="margin-top:10px;width:100%">지금 해 보기</button>`:''}</div>`}
+Object.assign(ACT,{mineAdd(){const el=$('#mineIn'),w=((el&&el.value)||'').trim();if(!/^[가-힣]{1,5}$/.test(w)){toast('한글 1~5글자로 넣어 주세요');return}S.mine=S.mine||{words:[]};if(S.mine.words.includes(w)){toast('이미 있는 낱말이에요');return}if(S.mine.words.length>=MINE_MAX)return;S.mine.words.push(w);save();SFX.tap();render()},
+ mineDel(d){S.mine=S.mine||{words:[]};S.mine.words=S.mine.words.filter(x=>x!==d.w);save();render()},mineGo(){startMine()}});
+{const _p=VIEWS.parent;VIEWS.parent=function(){const h=_p.apply(this,arguments);if(!PAROK)return h;const m='<div class="card"><h3 style="margin-bottom:8px">보충하면 좋은 유형</h3>';return h.includes(m)?h.replace(m,mineCard()+m):h}}
+{const _h=VIEWS.home;VIEWS.home=function(){const h=_h.apply(this,arguments);if(!mineHas())return h;const card=`<button class="card skybtn" data-act="mineGo" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px"><span style="font-size:34px">👪</span><span style="flex:1"><b style="font-weight:400;font-size:18px;display:block">우리 집 낱말</b><span class="mut">우리 가족 이름으로 놀아요</span></span><span class="mut">›</span></button>`;return h.replace('<button class="card skybtn"',card+'<button class="card skybtn"')}}
