@@ -137,3 +137,8 @@ Object.assign(ACT,{dayBye(){closeModal();toast('알파이도 쉬러 갈게요 �
 
 /* 브라우저가 저장 공간을 임의로 지우지 않도록 '영구 저장'을 한 번 요청 */
 {const _f2=finish;finish=function(){_f2();try{if(!S.persistAsked&&navigator.storage&&navigator.storage.persist){S.persistAsked=1;navigator.storage.persist().catch(()=>{});save()}}catch(e){}}}
+
+/* 자정을 넘겨 켜 둔 경우: 하루 기록 초기화 */
+{const roll=()=>{if(S.day.k!==dkey()){S.day={k:dkey(),lessons:0,ok:0,rev:0,box:false};save();return true}return false};
+ const _r=render;render=function(){roll();_r()};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.day.k!==dkey()&&cur.v==='home')render()})}
