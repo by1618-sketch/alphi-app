@@ -127,3 +127,10 @@ function talkCard(){const t=S.talk;if(!t||!TALK[t.s])return `<div class="card"><
  const arr=TALK[t.s],k=hashN(t.d+t.t)%arr.length,when=t.d===today()?'오늘':'최근';
  return `<div class="card"><h3 style="margin-bottom:6px">${when} 아이와 나눌 이야기</h3><div style="line-height:1.6;font-family:'Pretendard',sans-serif;font-weight:500">💬 ${arr[k](esc(t.t))}</div>${t.w?`<div class="mut" style="margin-top:10px;line-height:1.5">🤔 어려워한 문제: ${esc(t.w.st)}${t.w.ans?` (정답: ${esc(t.w.ans)})`:''}<br>같이 한 번 더 풀어 주세요.</div>`:''}${t.g&&!t.w?`<div class="mut" style="margin-top:10px;line-height:1.5">🌟 잘 푼 문제: ${esc(t.g.st)}${t.g.ans?` → ${esc(t.g.ans)}`:''}<br>"어떻게 풀었어?" 하고 물어봐 주세요.</div>`:''}<div class="mut" style="font-size:12px;margin-top:8px">${esc(t.t)} · ${SUBJ[t.s].n}</div></div>`}
 {const _p=VIEWS.parent;VIEWS.parent=function(){const h=_p.apply(this,arguments);if(!PAROK)return h;const m='<div class="card"><h3 style="margin-bottom:8px">보충하면 좋은 유형</h3>';return h.includes(m)?h.replace(m,talkCard()+m):h}}
+
+/* ===== 끝이 있는 하루: 오늘 목표를 채우면 알파이가 인사하고 앱이 스스로 마무리 ===== */
+const dayGoalDone=()=>S.day&&S.day.lessons>=2&&S.day.ok>=15;
+function dayEndModal(){S.day.shown=true;save();const n=S.day.lessons,ok=S.day.ok;
+ modal(`<div style="width:120px;margin:0 auto">${mascot(S.pet,{mood:'sleepy',hat:S.hat})}</div><h2>오늘 목표 끝! 🎉</h2><p>레슨 ${n}개, 정답 ${ok}개를 해냈어요.<br>${S.streak>1?`${S.streak}일 연속 불꽃도 이어졌어요 🔥<br>`:''}쉬는 것도 공부의 일부예요. 내일 또 만나요!</p><button class="btn ok" data-act="dayBye">내일 또 만나요</button><div style="height:10px"></div><button class="btn gh" data-act="closeModal">조금 더 해 볼래요</button>`)}
+Object.assign(ACT,{dayBye(){closeModal();toast('알파이도 쉬러 갈게요 💤')}});
+{const _r=render;render=function(){_r();if(cur.v==='home'&&dayGoalDone()&&!S.day.shown&&!$('#modal'))setTimeout(()=>{if(cur.v==='home'&&!$('#modal')&&!S.day.shown)dayEndModal()},700)}}
