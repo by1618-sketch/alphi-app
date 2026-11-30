@@ -102,3 +102,4 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .pdots{display:flex;gap:14px;justify-content:center;margin:6px 0}.pdots i{width:18px;height:18px;border-radius:50%;border:3px solid #9DA6CF;background:#fff;transition:.12s}.pdots i.on{background:var(--blue);border-color:var(--blue);transform:scale(1.1)}
 .pinpad{max-width:300px;margin:8px auto 0}.pinpad .opt{min-height:62px}.pinpad .opt[disabled]{opacity:.4}
 .tab{position:relative}.tab.dot::after{content:'';position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;background:#FF5C5C;border:2px solid #fff}
+.skybtn{border:0;cursor:pointer}.twk{animation:glow 1.8s ease-in-out infinite}

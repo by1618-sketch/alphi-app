@@ -93,3 +93,24 @@ for(const k of ['bkCopy','bkFile']){const f=ACT[k];if(f)ACT[k]=function(){S.bk=D
   const note=due?`<div style="background:#FFF3D6;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.5">⚠️ ${days===null?'아직 백업한 적이 없어요.':`마지막 백업이 ${days}일 전이에요.`} 지금까지 푼 문제 ${S.tot.q}개의 기록이 이 기기에만 있어요.</div>`:'';
   return _bc().replace('<h3 style="margin-bottom:6px">기록 백업 · 옮기기</h3>','<h3 style="margin-bottom:6px">기록 백업 · 옮기기</h3>'+note)}}
 {const _r=render;render=function(){_r();const b=document.querySelector('.tab[data-v="parent"]');if(b)b.classList.toggle('dot',!!backupDue())}}
+
+/* ===== 알파이 별자리: 단원이 아니라 '기술(유형)' 단위로 내 실력을 별로 보여 줌 ===== */
+let SKY=null;
+function skyIndex(){if(SKY)return SKY;const m={};for(const id of Object.keys(UNITS)){const u=UNITS[id];if(u.boss||u.review||u.gen==='mix'||u.gen==='k_trace'||u.gen==='e_trace'||!GEN[u.gen])continue;
+  for(let r=0;r<6;r++){let q;try{q=GEN[u.gen](u.p||{},u.b)}catch(e){q=null}if(!q||!q.tag)continue;const k=u.s+'|'+u.b+'|'+q.tag;if(!m[k])m[k]={s:u.s,b:u.b,tag:q.tag,i:u.i}}}
+ SKY=m;return m}
+function skyStars(s,b){return Object.values(skyIndex()).filter(x=>x.s===s&&x.b===b).sort((a,c)=>a.i-c.i)}
+function starLevel(tag){const t=(S.tags||{})[tag];if(!t||t.q<3)return 0;const a=t.ok/t.q;return t.q>=15&&a>=.85?3:t.q>=8&&a>=.7?2:1}
+function hashN(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)}
+function starPath(cx,cy,r){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.46:r;d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)}return d+'Z'}
+function constellation(s,b){const st=skyStars(s,b);if(!st.length)return '';const W=340,H=150,n=st.length,col={ko:'#FF8A7A',ma:'#6EA2FF',en:'#4FD79B'}[s];
+ const pts=st.map((x,i)=>{const h=hashN(s+x.tag);return {x:22+(W-44)*(n===1?.5:i/(n-1)),y:30+((h%1000)/1000)*(H-70)+(i%2?8:0),t:x.tag,lv:starLevel(x.tag)}});
+ const line=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('');
+ const lit=pts.filter(p=>p.lv>0).length;
+ const stars=pts.map(p=>{const r=[5,8,11,14][p.lv],f=p.lv?col:'none';return `<g data-act="starTip" data-t="${esc(p.t)}" style="cursor:pointer">${p.lv>=2?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+7}" fill="${col}" opacity="${p.lv===3?.35:.2}"/>`:''}<path d="${starPath(p.x,p.y,r)}" fill="${f}" stroke="${p.lv?'#fff':'#8E97C9'}" stroke-width="${p.lv?1.6:1.2}" stroke-linejoin="round" ${p.lv===3?'class="twk"':''}/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="18" fill="transparent"/></g>`}).join('');
+ return `<div class="card sky"><div class="row"><h3>${SUBJ[s].n} 별자리</h3><div class="sp"></div><span class="chip">${lit}/${n}</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;margin-top:6px;border-radius:18px;background:linear-gradient(180deg,#22275F,#3A3F86)" role="img" aria-label="${SUBJ[s].n} 별자리 ${lit}개 점등"><g fill="#fff" opacity=".6"><circle cx="30" cy="14" r="1"/><circle cx="120" cy="136" r="1.2"/><circle cx="210" cy="12" r="1"/><circle cx="300" cy="130" r="1.2"/><circle cx="330" cy="30" r="1"/></g><path d="${line}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3 5" opacity=".55"/>${stars}</svg></div>`}
+VIEWS.sky=function(){const b=curBand();return `${HUD()}<h2 style="margin:4px 4px 2px">내 별자리 ✨</h2><p class="mut" style="margin:0 4px 10px;line-height:1.5">문제를 풀면 별이 켜져요. 별을 누르면 어떤 실력인지 알려 줘요.<br>${bandOf(b).e} ${bandOf(b).n} 기준</p>${['ko','ma','en'].map(s=>constellation(s,b)).join('')}<p class="mut" style="font-size:12px;margin:6px 4px 16px;line-height:1.5">별 단계: 희미한 별(아직) → 작은 별(연습 중) → 빛나는 별(70% 이상) → 반짝이는 별(15문제 이상, 85% 이상)</p><button class="btn gh" data-act="tab" data-v="home">돌아가기</button>`};
+Object.assign(ACT,{goSky(){SFX.tap();go('sky')},starTip(d){const t=(S.tags||{})[d.t],lv=starLevel(d.t);toast(!t||!t.q?`${d.t}: 아직 안 해 봤어요`:`${d.t}: ${['','연습 중','빛나는 별','반짝이는 별'][lv]} · 정답률 ${Math.round(t.ok/t.q*100)}% (${t.q}문제)`)}});
+{const _h=VIEWS.home;VIEWS.home=function(){const h=_h.apply(this,arguments),b=curBand(),tot=['ko','ma','en'].reduce((a,s)=>a+skyStars(s,b).length,0),lit=['ko','ma','en'].reduce((a,s)=>a+skyStars(s,b).filter(x=>starLevel(x.tag)>0).length,0);
+  const card=`<button class="card skybtn" data-act="goSky" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px"><span style="font-size:34px">✨</span><span style="flex:1"><b style="font-weight:400;font-size:18px;display:block">내 별자리</b><span class="mut">별 ${lit}/${tot}개가 켜졌어요</span></span><span class="mut">›</span></button>`;
+  return h.replace('<div class="card"><div class="row"><h3>이번 주</h3>',card+'<div class="card"><div class="row"><h3>이번 주</h3>')}}
