@@ -59,19 +59,19 @@ e_cal(p){const mode=p.mode==='both'?pick(['day','month']):p.mode;const kor=rnd(2
 e_listen_sent(p){const bank=p.hard?SENT_EN_H:SENT_EN_E,s=pick(bank),Q=/^(What|How|Do|Does|Where|Can|Is|Are|Who|When|Why)$/,txt=a=>a.join(' ')+(Q.test(a[0])?'?':'.'),right=txt(s);
  const near=bank.filter(x=>x!==s).sort((a,b)=>Math.abs(a.length-s.length)-Math.abs(b.length-s.length)||rnd(3)-1).slice(0,6);const wr=sample(near,3).map(txt);
  return C('잘 듣고 들은 문장을 찾아요',right,wr,{say:right,lang:'en-US',auto:1,cols:1,why:right,tag:'듣기',key:'ls'+right})},
-e_plural(){const [s,pl]=pick(PLURAL),rule=[s+'s',s+'es'].filter(x=>x!==pl),oth=sample(PLURAL.filter(x=>x[1]!==pl).map(x=>x[1]),3),wr=[...rule,...oth].slice(0,3);return C(`'${s}'의 복수형(여러 개)은?`,pl,wr,{big:`one ${s} → two ?`,bigcls:'st',cols:2,why:`${s} → ${pl}`,tag:'복수형',key:'pl'+s})},
+e_plural(){const [s,pl]=pick(PLURAL),oth=sample(PLURAL.filter(x=>x[1]!==pl&&x[0]!==s).map(x=>x[1]),3),wr=[s,...oth].slice(0,3);return C(`'${s}'의 복수형(여러 개)은?`,pl,wr,{big:`one ${s} → two ?`,bigcls:'st',cols:2,why:`${s} → ${pl}`,tag:'복수형',key:'pl'+s})},
 e_past(){const [b,pa,reg]=pick(PAST),wr=[b,...sample(PAST.filter(x=>x[1]!==pa&&x[0]!==b).map(x=>x[1]),2)];return C('어제 있었던 일이에요. 알맞은 과거형은?',pa,sample(wr,3),{big:`Yesterday, I ___ . (${b})`,bigcls:'st',cols:2,say:'',why:`${b} → ${pa}${reg?'':' (불규칙 변화)'}`,tag:'과거형',key:'ps'+b})},
-e_prep(){const [s,r,w,k]=pick(PREP);return C('알맞은 전치사를 골라요',r,w,{big:s,bigcls:'st',cols:2,say:'',why:`${s.replace('___',r)} — ${k}`,tag:'전치사',key:'pp'+s})},
+e_prep(){const [s,r,w,k]=pick(PREP);return C(`알맞은 전치사를 골라요<br><small class="mut">${k}</small>`,r,w,{big:s,bigcls:'st',cols:2,say:'',why:`${s.replace('___',r)} — ${k}`,tag:'전치사',key:'pp'+s})},
 e_wh(){const [s,r,k]=pick(WHQ);return C('알맞은 의문사를 골라요',r,sample(WHW.filter(x=>x!==r),3),{big:s,bigcls:'st',cols:2,say:'',why:`${s.replace('___',r)} — ${k}`,tag:'의문사',key:'wh'+s})}
 });
 
 /* ---- 조사 자동 보정: 은(는)·이(가)·을(를)·와(과)·으로(로)·(이)라고 를 앞 글자 받침에 맞춰 바꿈 ---- */
-const JAMO_JONG={ㄱ:1,ㄲ:1,ㄴ:4,ㄷ:7,ㄸ:7,ㄹ:8,ㅁ:16,ㅂ:17,ㅃ:17,ㅅ:19,ㅆ:19,ㅇ:21,ㅈ:22,ㅉ:22,ㅊ:23,ㅋ:24,ㅌ:25,ㅍ:26,ㅎ:27};
+const JAMO_JONG={ㄱ:1,ㄲ:1,ㄴ:4,ㄷ:7,ㄸ:7,ㄹ:8,ㅁ:16,ㅂ:17,ㅃ:17,ㅅ:19,ㅆ:19,ㅇ:21,ㅈ:22,ㅉ:22,ㅊ:23,ㅋ:24,ㅌ:25,ㅍ:26,ㅎ:27,ㄳ:19,ㄵ:22,ㄶ:27,ㄺ:1,ㄻ:16,ㄼ:17,ㄽ:19,ㄾ:25,ㄿ:26,ㅀ:27,ㅄ:19};
 const DIGIT_JONG=[21,8,0,16,0,0,1,8,8,0];
 function jongAt(ch){if(/[0-9]/.test(ch))return DIGIT_JONG[+ch];if(JAMO_JONG[ch])return JAMO_JONG[ch];if(/[ㅏ-ㅣ]/.test(ch))return 0;const c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172)return c%28;return -1}
 const JOSA_RE=/(은\(는\)|이\(가\)|을\(를\)|와\(과\)|으로\(로\)|\(이\)라고)/g;
 function fixJosa(str){if(typeof str!=='string')return str;
- str=str.replace(/([0-9])(이에요|이니까|이므로|이라서)/g,(m,d,e)=>{const noJ=DIGIT_JONG[+d]===0;return d+(noJ?{이에요:'예요',이니까:'니까',이므로:'므로',이라서:'라서'}[e]:e)});if(str.indexOf('(')<0)return str;
+ str=str.replace(/(['’”"])이에요/g,(m,qt,off)=>{const b=str.slice(0,off).replace(/<[^>]*>/g,'');const jg=b.length?jongAt(b.slice(-1)):-1;return qt+(jg===0?'예요':'이에요')});str=str.replace(/([0-9])이에요/g,(m,d)=>d+(DIGIT_JONG[+d]===0?'예요':'이에요'));if(str.indexOf('(')<0)return str;
  return str.replace(JOSA_RE,(m,j,off)=>{const before=str.slice(0,off).replace(/<[^>]*>/g,'').replace(/['"’”」』)\s]+$/,'');const ch=before.slice(-1);const jg=ch?jongAt(ch):-1;if(jg<0)return m;
   const has=jg>0;switch(j){case '은(는)':return has?'은':'는';case '이(가)':return has?'이':'가';case '을(를)':return has?'을':'를';case '와(과)':return has?'과':'와';case '으로(로)':return has&&jg!==8?'으로':'로';default:return has?'이라고':'라고'}})}
 function fixDeep(v){if(typeof v==='string')return fixJosa(v);if(Array.isArray(v))return v.map(fixDeep);if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=fixDeep(v[k])}return v}
