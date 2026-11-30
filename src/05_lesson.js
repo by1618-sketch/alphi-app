@@ -3,6 +3,8 @@ let L=null,cur={v:'home'},PAROK=false;
 const PRAISE=['정답이에요!','멋져요!','잘했어요!','대단해요!','최고예요!','똑똑해요!','와, 정확해요!'];
 const OOPS=['괜찮아, 같이 다시 보자!','아깝다! 거의 다 왔어','불빛이 잠깐 흐려졌어요','실수해도 괜찮아요!'];
 const today=()=>dkey();
+/* 화면에 보여 줄 연속 일수: 어제까지 이어졌거나 오늘 했으면 그대로, 하루 걸렀는데 보호권이 있으면 유지, 아니면 0 */
+function effStreak(){const l=S.last;if(l===today()||l===dago(1))return S.streak;if(l===dago(2)&&S.ticket>0)return S.streak;return 0}
 const minToday=()=>((S.hist[today()]||{}).m||0);
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#app').appendChild(e);setTimeout(()=>e.remove(),2500)}
 function modal(html){const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="mbox">${html}</div>`;$('#app').appendChild(m)}
