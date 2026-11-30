@@ -45,7 +45,7 @@ function pickVoice(lang){const pre=(lang||'ko-KR').slice(0,2);if(VCACHE[pre])ret
  cand.sort((a,b)=>score(b)-score(a));return (VCACHE[pre]=cand[0])}
 try{speechSynthesis.addEventListener('voiceschanged',()=>{VCACHE={}})}catch(e){}
 function voiceInfo(){let n=0,ko=null;try{const vs=speechSynthesis.getVoices()||[];n=vs.filter(x=>x.lang&&/^ko/i.test(x.lang.replace('_','-'))).length;ko=pickVoice('ko-KR')}catch(e){}return {n,name:ko&&ko.name,ok:'speechSynthesis' in window}}
-function say(t,lang){if(!S.set.voice||!('speechSynthesis' in window)||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang||'ko-KR';u.rate=lang==='en-US'?.8:.85;u.pitch=1.05;const v=pickVoice(lang);if(v)u.voice=v;setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},60)}catch(e){}}
+function say(t,lang){if(!S.set.voice||!('speechSynthesis' in window)||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang||'ko-KR';u.rate=lang==='en-US'?(/\s/.test(String(t).trim())?.8:.7):.85;u.pitch=1.05;const v=pickVoice(lang);if(v)u.voice=v;setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},60)}catch(e){}}
 
 /* ---------- 캐릭터 ---------- */
 const CH={
