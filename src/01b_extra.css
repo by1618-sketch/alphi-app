@@ -95,3 +95,6 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 /* 결과·온보딩 화면: 내용이 길면 박스가 늘어나 하단 버튼이 잘리지 않게 */
 .story{height:auto;min-height:100%}
 .story .art{min-height:120px}
+
+/* 어린 반(씨앗·새싹): 보기를 크게, 누르기 쉽게 */
+.qwrap.band-b .opts,.qwrap.band-k .opts{gap:16px}.qwrap.band-b .opt,.qwrap.band-k .opt{min-height:104px;font-size:32px;border-radius:24px}.qwrap.band-b .opt .em img.a3,.qwrap.band-k .opt .em img.a3{width:76px;height:76px}

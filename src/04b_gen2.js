@@ -50,7 +50,7 @@ m_avg(){if(rnd(2)){const n=rint(3,5),t=rint(5,30);let d=Array.from({length:n-1},
  const n=rint(3,4),t=rint(6,20),xs=Array.from({length:n-1},()=>rint(Math.max(1,t-5),t+5)),ans=t*n-xs.reduce((x,y)=>x+y,0);if(ans<1||ans>60)return null;return {t:'num',stem:`${n}개의 수 ${xs.join(', ')}, □ 의 평균이 ${t}이에요. □는?`,big:'',ans,why:`전체 합은 ${t} × ${n} = ${t*n}이니까 □ = ${t*n} − ${xs.reduce((x,y)=>x+y,0)} = ${ans}`,tag:'평균',key:`av2${xs.join('')}${t}`}},
 m_vol(){if(rnd(3)===0){const a=rint(2,6);return {t:'num',stem:`한 모서리가 ${a}cm인 정육면체의 부피는 몇 cm³일까요?`,big:'',ans:a*a*a,why:`${a} × ${a} × ${a} = ${a*a*a}`,tag:'부피',key:'vc'+a}}
  const l=rint(2,9),w=rint(2,9),h=rint(2,9);return {t:'num',stem:`가로 ${l}cm, 세로 ${w}cm, 높이 ${h}cm인 직육면체의 부피는 몇 cm³일까요?`,big:'',ans:l*w*h,why:`${l} × ${w} × ${h} = ${l*w*h}`,tag:'부피',key:`vl${l}${w}${h}`}},
-m_gcd(){const g=rint(2,9),pr=[[2,3],[2,5],[3,4],[3,5],[4,5],[2,7],[3,7],[4,3],[5,2],[5,3]],[x,y]=pick(pr),a=g*x,b=g*y,lcm=rnd(2);return {t:'num',stem:`${a}와(과) ${b}의 ${lcm?'최소공배수':'최대공약수'}는?`,big:'',ans:lcm?g*x*y:g,why:lcm?`${a}와 ${b}의 공통으로 나누어지는 가장 큰 수는 ${g}이고, 최소공배수는 ${g} × ${x} × ${y} = ${g*x*y}이에요.`:`${a} = ${g} × ${x}, ${b} = ${g} × ${y}이므로 최대공약수는 ${g}이에요.`,tag:'공약수·공배수',key:`gc${a}${b}${lcm}`}},
+m_gcd(){const g=rint(2,9),pr=[[2,3],[2,5],[3,4],[3,5],[4,5],[2,7],[3,7],[4,3],[5,2],[5,3]],[x,y]=pick(pr),a=g*x,b=g*y,lcm=rnd(2);return {t:'num',stem:`${a}와(과) ${b}의 ${lcm?'최소공배수':'최대공약수'}는?`,big:'',ans:lcm?g*x*y:g,why:lcm?`${a}와(과) ${b}의 공통으로 나누어지는 가장 큰 수는 ${g}이고, 최소공배수는 ${g} × ${x} × ${y} = ${g*x*y}이에요.`:`${a} = ${g} × ${x}, ${b} = ${g} × ${y}이므로 최대공약수는 ${g}이에요.`,tag:'공약수·공배수',key:`gc${a}${b}${lcm}`}},
 /* ---- 영어 ---- */
 e_cal(p){const mode=p.mode==='both'?pick(['day','month']):p.mode;const kor=rnd(2);if(mode==='day'){if(kor){const i=rnd(7);return C(`'${KDAY[i]}'은 영어로?`,DAYS[i],sample(DAYS.filter(x=>x!==DAYS[i]),3),{why:`${KDAY[i]} = ${DAYS[i]}`,tag:'요일',key:'dk'+i})}
   const i=rnd(7),af=rnd(2),r=DAYS[(i+(af?1:6))%7];return C(`What comes ${af?'after':'before'} ${DAYS[i]}?`,r,sample(DAYS.filter(x=>x!==r&&x!==DAYS[i]),3),{cols:2,say:'',why:`${af?DAYS[i]+' 다음은 ':DAYS[i]+' 전은 '}${r}`,tag:'요일',key:`da${i}${af}`})}
@@ -60,7 +60,19 @@ e_listen_sent(p){const bank=p.hard?SENT_EN_H:SENT_EN_E,s=pick(bank),Q=/^(What|Ho
  const near=bank.filter(x=>x!==s).sort((a,b)=>Math.abs(a.length-s.length)-Math.abs(b.length-s.length)||rnd(3)-1).slice(0,6);const wr=sample(near,3).map(txt);
  return C('잘 듣고 들은 문장을 찾아요',right,wr,{say:right,lang:'en-US',auto:1,cols:1,why:right,tag:'듣기',key:'ls'+right})},
 e_plural(){const [s,pl]=pick(PLURAL),rule=[s+'s',s+'es'].filter(x=>x!==pl),oth=sample(PLURAL.filter(x=>x[1]!==pl).map(x=>x[1]),3),wr=[...rule,...oth].slice(0,3);return C(`'${s}'의 복수형(여러 개)은?`,pl,wr,{big:`one ${s} → two ?`,bigcls:'st',cols:2,why:`${s} → ${pl}`,tag:'복수형',key:'pl'+s})},
-e_past(){const [b,pa,reg]=pick(PAST),wr=[...new Set([b+(b.endsWith('e')?'d':'ed'),b,b+'ing',b+'s'])].filter(x=>x!==pa);return C('어제 있었던 일이에요. 알맞은 과거형은?',pa,sample(wr,3),{big:`Yesterday, I ___ . (${b})`,bigcls:'st',cols:2,say:'',why:`${b} → ${pa}${reg?'':' (불규칙 변화)'}`,tag:'과거형',key:'ps'+b})},
+e_past(){const [b,pa,reg]=pick(PAST),wr=[b,...sample(PAST.filter(x=>x[1]!==pa&&x[0]!==b).map(x=>x[1]),2)];return C('어제 있었던 일이에요. 알맞은 과거형은?',pa,sample(wr,3),{big:`Yesterday, I ___ . (${b})`,bigcls:'st',cols:2,say:'',why:`${b} → ${pa}${reg?'':' (불규칙 변화)'}`,tag:'과거형',key:'ps'+b})},
 e_prep(){const [s,r,w,k]=pick(PREP);return C('알맞은 전치사를 골라요',r,w,{big:s,bigcls:'st',cols:2,say:'',why:`${s.replace('___',r)} — ${k}`,tag:'전치사',key:'pp'+s})},
 e_wh(){const [s,r,k]=pick(WHQ);return C('알맞은 의문사를 골라요',r,sample(WHW.filter(x=>x!==r),3),{big:s,bigcls:'st',cols:2,say:'',why:`${s.replace('___',r)} — ${k}`,tag:'의문사',key:'wh'+s})}
 });
+
+/* ---- 조사 자동 보정: 은(는)·이(가)·을(를)·와(과)·으로(로)·(이)라고 를 앞 글자 받침에 맞춰 바꿈 ---- */
+const JAMO_JONG={ㄱ:1,ㄲ:1,ㄴ:4,ㄷ:7,ㄸ:7,ㄹ:8,ㅁ:16,ㅂ:17,ㅃ:17,ㅅ:19,ㅆ:19,ㅇ:21,ㅈ:22,ㅉ:22,ㅊ:23,ㅋ:24,ㅌ:25,ㅍ:26,ㅎ:27};
+const DIGIT_JONG=[21,8,0,16,0,0,1,8,8,0];
+function jongAt(ch){if(/[0-9]/.test(ch))return DIGIT_JONG[+ch];if(JAMO_JONG[ch])return JAMO_JONG[ch];if(/[ㅏ-ㅣ]/.test(ch))return 0;const c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172)return c%28;return -1}
+const JOSA_RE=/(은\(는\)|이\(가\)|을\(를\)|와\(과\)|으로\(로\)|\(이\)라고)/g;
+function fixJosa(str){if(typeof str!=='string')return str;
+ str=str.replace(/([0-9])(이에요|이니까|이므로|이라서)/g,(m,d,e)=>{const noJ=DIGIT_JONG[+d]===0;return d+(noJ?{이에요:'예요',이니까:'니까',이므로:'므로',이라서:'라서'}[e]:e)});if(str.indexOf('(')<0)return str;
+ return str.replace(JOSA_RE,(m,j,off)=>{const before=str.slice(0,off).replace(/<[^>]*>/g,'').replace(/['"’”」』)\s]+$/,'');const ch=before.slice(-1);const jg=ch?jongAt(ch):-1;if(jg<0)return m;
+  const has=jg>0;switch(j){case '은(는)':return has?'은':'는';case '이(가)':return has?'이':'가';case '을(를)':return has?'을':'를';case '와(과)':return has?'과':'와';case '으로(로)':return has&&jg!==8?'으로':'로';default:return has?'이라고':'라고'}})}
+function fixDeep(v){if(typeof v==='string')return fixJosa(v);if(Array.isArray(v))return v.map(fixDeep);if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=fixDeep(v[k])}return v}
+for(const k of Object.keys(GEN)){const f=GEN[k];GEN[k]=function(){return fixDeep(f.apply(this,arguments))}}

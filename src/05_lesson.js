@@ -35,7 +35,7 @@ function heartsH(){if(!L.limited)return `<div class="hearts" id="hearts">♾️<
 function lessonHTML(){const u=L.u,q=L.q,pct=Math.round(L.idx/L.qs.length*100);
  const boss=u.boss?`<div class="boss" id="bossbar"><div class="bm">${emi(u.ic)}</div><div style="flex:1"><div style="font-size:15px;margin-bottom:4px">${u.t}</div><div class="hp"><i id="hp" style="width:${Math.round((1-L.idx/L.qs.length)*100)}%"></i></div></div></div>`:'';
  const head=`<div class="lhead"><button class="x" data-act="quit" aria-label="나가기">✕</button><div class="prog"><i style="width:${pct}%"></i></div>${heartsH()}</div>`;
- return `${head}${boss}<div class="qwrap ${L.fresh?'in':''}">${qHTML(q)}</div>`}
+ return `${head}${boss}<div class="qwrap band-${u.b} ${L.fresh?'in':''}">${qHTML(q)}</div>`}
 function qHTML(q){const sayB=q.say?`<button class="say" data-act="say" aria-label="다시 듣기">🔊</button>`:'';
  const stem=`<div class="qhead"><div class="qm" id="qm">${mascot(S.pet,{mood:q.passage?'read':(q.t==='order'||q.t==='trace')?'write':'think',pose:L.idx%3===0?'point':'chin',hat:S.hat})}</div><div class="stem ${q.stemcls||''}">${q.stem}</div></div>`;
  const bigH=q.big?`<div class="big ${q.bigcls||''}">${q.big}</div>`:'';

@@ -35,7 +35,16 @@ function tone(f,d,type='sine',v=.12,delay=0){if(!S.set.snd)return;try{AC=AC||new
 const SFX={tap(){tone(520,.05,'triangle',.06)},ok(){tone(660,.12,'triangle',.13);tone(990,.22,'triangle',.12,.09)},no(){tone(190,.28,'sawtooth',.07);tone(150,.3,'sawtooth',.06,.1)},
  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.11))},coin(){tone(1200,.08,'square',.05);tone(1600,.14,'square',.05,.07)},hit(){tone(300,.1,'square',.08);tone(120,.2,'sawtooth',.08,.05)}};
 function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
-function say(t,lang){if(!S.set.voice||!('speechSynthesis' in window)||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang||'ko-KR';u.rate=lang==='en-US'?.8:.85;u.pitch=1.1;const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.replace('_','-').startsWith((lang||'ko-KR').slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+/* 음성 선택: 기기에 있는 음성 중 자연스러운 것을 우선(이름 점수 + 기기 내장 우대) */
+const VOICE_PREF={ko:['yuna','sun-hi','sunhi','heami','google','premium','enhanced','natural'],en:['samantha','ava','allison','aria','jenny','google us','premium','enhanced','natural']};
+let VCACHE={};
+function pickVoice(lang){const pre=(lang||'ko-KR').slice(0,2);if(VCACHE[pre])return VCACHE[pre];let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}
+ const cand=vs.filter(x=>x.lang&&x.lang.replace('_','-').toLowerCase().startsWith(pre));if(!cand.length)return null;
+ const want=VOICE_PREF[pre]||[],score=v=>{const n=(v.name||'').toLowerCase();let sc=0;want.forEach((w,i)=>{if(n.includes(w))sc=Math.max(sc,want.length-i)});if(pre==='en'&&/en[-_]us/i.test(v.lang))sc+=2;if(v.localService)sc+=1;return sc};
+ cand.sort((a,b)=>score(b)-score(a));return (VCACHE[pre]=cand[0])}
+try{speechSynthesis.addEventListener('voiceschanged',()=>{VCACHE={}})}catch(e){}
+function voiceInfo(){let n=0,ko=null;try{const vs=speechSynthesis.getVoices()||[];n=vs.filter(x=>x.lang&&/^ko/i.test(x.lang.replace('_','-'))).length;ko=pickVoice('ko-KR')}catch(e){}return {n,name:ko&&ko.name,ok:'speechSynthesis' in window}}
+function say(t,lang){if(!S.set.voice||!('speechSynthesis' in window)||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang||'ko-KR';u.rate=lang==='en-US'?.8:.85;u.pitch=1.05;const v=pickVoice(lang);if(v)u.voice=v;setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},60)}catch(e){}}
 
 /* ---------- 캐릭터 ---------- */
 const CH={

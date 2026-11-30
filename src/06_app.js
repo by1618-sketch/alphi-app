@@ -32,7 +32,7 @@ friends(){const own=S.own.pets;
  <h2 style="margin:18px 0 10px">모자 가게</h2><div class="grid5">${HATS.map(h=>{const o=S.own.hats.includes(h[0]);return `<button class="hat ${S.hat===h[0]?'on':''}" data-act="hat" data-k="${h[0]}"><div style="display:grid;place-items:center">${mascot(S.pet,{hat:h[0],size:56})}</div><div>${h[1]}</div><div class="mut" style="font-size:12px">${o?(S.hat===h[0]?'착용 중':'착용하기'):h[2]+' 조각'}</div></button>`}).join('')}</div>
  <div class="card" style="margin-top:14px"><div class="row"><div style="font-size:34px">🎟️</div><div style="flex:1"><b style="font-weight:400;font-size:18px">스트릭 보호권</b><div class="mut">하루 쉬어도 연속 기록이 이어져요 (최대 2장)</div></div><button class="btn sm yl" data-act="buyTicket" style="width:auto">80</button></div></div>
  <h2 style="margin:18px 0 10px">칭호</h2><div class="grid5">${BADGES.map(b=>`<div class="bd ${S.badges[b[0]]?'':'lk'}"><i>${b[2]}</i><b style="font-weight:400">${b[1]}</b><span class="mut" style="font-size:11px">${b[3]}</span></div>`).join('')}</div>`},
-parent(){if(!PAROK){const a=rint(3,9),b=rint(3,9),o=numOpts(a*b,4,6,1);return `${HUD()}<div class="card" style="text-align:center"><div style="font-size:44px">🔒</div><h2>보호자 확인</h2><p class="mut" style="margin:6px 0 12px">아이가 설정을 바꾸지 않도록 간단한 문제를 풀어 주세요.</p><div class="big t" style="margin-bottom:14px">${a} × ${b} = ?</div><div class="opts">${o.map(n=>`<button class="opt" data-act="gate" data-ok="${n===a*b?1:0}">${n}</button>`).join('')}</div></div>`}
+parent(){if(!PAROK){const a=rint(13,19),b=rint(4,9),o=numOpts(a*b,4,12,1);return `${HUD()}<div class="card" style="text-align:center"><div style="font-size:44px">🔒</div><h2>보호자 확인</h2><p class="mut" style="margin:6px 0 12px">아이가 설정을 바꾸지 않도록 간단한 문제를 풀어 주세요.</p><div class="big t" style="margin-bottom:14px">${a} × ${b} = ?</div><div class="opts">${o.map(n=>`<button class="opt" data-act="gate" data-ok="${n===a*b?1:0}">${n}</button>`).join('')}</div></div>`}
  const days=Array.from({length:7},(_,i)=>{const k=dago(6-i),d=new Date();d.setDate(d.getDate()-(6-i));return [('일월화수목금토')[d.getDay()],(S.hist[k]||{}).m||0,(S.hist[k]||{}).q||0]}),mx=Math.max(10,...days.map(x=>x[1]));
  const acc=s=>S.subj[s].q?Math.round(S.subj[s].ok/S.subj[s].q*100):0;const td=S.hist[today()]||{m:0,q:0,ok:0};
  const weak=Object.entries(S.tags||{}).filter(x=>x[1].q>=4).map(x=>[x[0],Math.round(x[1].ok/x[1].q*100),x[1].q]).sort((a,b)=>a[1]-b[1]).slice(0,5);
@@ -47,6 +47,7 @@ parent(){if(!PAROK){const a=rint(3,9),b=rint(3,9),o=numOpts(a*b,4,6,1);return `$
  <div class="card"><h3 style="margin-bottom:6px">설정</h3>
   <div class="rowkv"><span>효과음</span><button class="sw ${S.set.snd?'on':''}" data-act="tog" data-k="snd" aria-label="효과음"></button></div>
   <div class="rowkv"><span>소리 내어 읽어주기</span><button class="sw ${S.set.voice?'on':''}" data-act="tog" data-k="voice" aria-label="읽어주기"></button></div>
+  ${(()=>{const v=voiceInfo();return `<div class="rowkv" style="align-items:flex-start"><span class="mut" style="font-size:13px;flex:1">${!v.ok?'이 기기는 음성 읽기를 지원하지 않아요.':v.n?`한국어 음성: ${esc(v.name||'기본')}`:'한국어 음성을 찾지 못했어요. 기기 설정에서 한국어 음성을 설치하면 소리가 나와요.'}</span><button class="btn gh sm" style="width:auto;padding:8px 14px" data-act="voiceTest">들어 보기</button></div>`})()}
   <div class="rowkv"><span>하루 학습 시간 제한</span><select class="inp" style="width:120px;padding:8px;font-size:16px" data-act="limit">${[0,10,15,20,30,45].map(n=>`<option value="${n}" ${S.set.limit===n?'selected':''}>${n?n+'분':'없음'}</option>`).join('')}</select></div>
   <div class="rowkv"><span>학습 반</span><select class="inp" style="width:140px;padding:8px;font-size:16px" data-act="setband">${BANDS.map(b=>`<option value="${b.id}" ${S.band===b.id?'selected':''}>${b.n}</option>`).join('')}</select></div>
   <div style="height:10px"></div><button class="btn gh sm" style="width:100%" data-act="lockParent">보호자 화면 잠그기</button><div style="height:10px"></div><button class="btn no sm" style="width:100%" data-act="reset">학습 기록 모두 지우기</button></div><p class="mut" style="text-align:center;font-size:12px;margin:4px 0 8px">앱 버전 ${window.ALPHI_BUILD||'미리보기'}</p>`},
@@ -104,6 +105,7 @@ buyTicket(){if(S.ticket>=2){toast('보호권은 최대 2장이에요');return}if
 gate(d){if(d.ok==='1'){PAROK=true;SFX.ok();render()}else{SFX.no();toast('다시 풀어 보세요')}},
 lockParent(){PAROK=false;go('home')},
 tog(d){S.set[d.k]=!S.set[d.k];save();render()},
+voiceTest(){const on=S.set.voice;S.set.voice=true;say('안녕! 나는 알파이야. 같이 공부하자!');setTimeout(()=>say('Hello! Let us learn together.','en-US'),2600);S.set.voice=on},
 reset(){modal(`<h2>정말 지울까요?</h2><p>진행 상황, 친구, 모자, 조각이 모두 사라지고 처음부터 다시 시작해요. 되돌릴 수 없어요.</p><button class="btn gh" data-act="closeModal">취소</button><div style="height:10px"></div><button class="btn no" data-act="doReset">모두 지우기</button>`)},
 doReset(){closeModal();try{localStorage.removeItem(KEY)}catch(e){}S=DEF();PAROK=false;go('story',{n:0})},
 storyNext(d){SFX.tap();go('story',{n:+d.n})},
