@@ -1,0 +1,13 @@
+{
+  "name": "alphi-app",
+  "version": "0.3.0",
+  "private": true,
+  "description": "알파이 — 한글·수학·영어 어린이 학습 앱 (PWA)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:single": "node scripts/build.mjs --no-pwa",
+    "serve": "node scripts/build.mjs && npx --yes serve dist -l 5173"
+  },
+  "engines": {"node": ">=18"}
+}

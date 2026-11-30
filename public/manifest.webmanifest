@@ -1,0 +1,17 @@
+{
+  "name": "알파이 · 글자와 숫자의 섬",
+  "short_name": "알파이",
+  "description": "한글·수학·영어를 놀이처럼 배우는 어린이 학습 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EAF6FF",
+  "theme_color": "#EAF6FF",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
