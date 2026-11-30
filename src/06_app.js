@@ -50,11 +50,11 @@ parent(){if(!PAROK){const a=rint(3,9),b=rint(3,9),o=numOpts(a*b,4,6,1);return `$
   <div class="rowkv"><span>학습 반</span><select class="inp" style="width:140px;padding:8px;font-size:16px" data-act="setband">${BANDS.map(b=>`<option value="${b.id}" ${S.band===b.id?'selected':''}>${b.n}</option>`).join('')}</select></div>
   <div style="height:10px"></div><button class="btn gh sm" style="width:100%" data-act="lockParent">보호자 화면 잠그기</button><div style="height:10px"></div><button class="btn no sm" style="width:100%" data-act="reset">학습 기록 모두 지우기</button></div>`},
 lesson(){return lessonHTML()},
-result(){const r=L.res,u=L.u,rows=[[IC.piece,`알파이 조각 +${r.pc}`],['✨',`경험치 +${r.xp} XP`],['⏱️',`${Math.max(1,Math.round(r.secs/60))}분 학습`]];
+result(){const r=L.res,u=L.u,rows=[[IC.piece,`알파이 조각 +<b class="cnt" data-n="${r.pc}">0</b>`],['✨',`경험치 +<b class="cnt" data-n="${r.xp}">0</b> XP`],['⏱️',`${Math.max(1,Math.round(r.secs/60))}분 학습`]];
  const nxt=!u.review&&unitList(u.s,u.b)[u.i+1];
  return `<div class="story" style="padding-top:26px"><div class="art" style="flex:none;height:190px"><div style="width:180px">${mascot(S.pet,{mood:r.stars>=2||u.boss?'cheer':'happy',hat:S.hat})}</div></div>
  <h2>${u.boss?`${u.t}를 물리쳤어요!`:u.review?'복습 완료!':'레슨 완료!'}</h2>
- ${u.review?'':`<div style="font-size:48px;letter-spacing:4px;margin:6px 0;filter:drop-shadow(0 3px 0 rgba(0,0,0,.15))">${[1,2,3].map(n=>n<=r.stars?'⭐':'<span style="filter:grayscale(1);opacity:.3">⭐</span>').join('')}</div>`}
+ ${u.review?'':`<div class="rstars">${[1,2,3].map(n=>`<span class="rs ${n<=r.stars?'on':''}">⭐</span>`).join('')}</div>`}
  <div class="card" style="text-align:left;margin:6px 0 10px">${rows.map(x=>`<div class="rowkv"><span class="row" style="gap:8px"><span style="width:26px;display:inline-flex">${x[0]}</span>${x[1]}</span></div>`).join('')}<div class="rowkv"><span>🎯 정답</span><span>${L.ok}문제 (${r.perfect?'한 번도 안 틀렸어요!':'틀린 것은 복습에 담았어요'})</span></div></div>
  ${r.lvUp?`<div class="chip" style="background:#EDE6FF;margin-bottom:6px">🎊 레벨 ${lvOf(S.xp)} 달성!</div>`:''}
  ${r.nf.map(k=>`<div class="chip" style="background:#FFF3D0;margin:2px">🐾 새 친구 ${CH[k].n}를 만났어요!</div>`).join('')}${r.nb.map(b=>`<div class="chip" style="background:#E5FAF0;margin:2px">${b[2]} ${b[1]} 칭호를 얻었어요!</div>`).join('')}
