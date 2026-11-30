@@ -1,6 +1,6 @@
 @font-face{font-family:'Jua';src:url(fonts/jua.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Pretendard';src:url(fonts/pretendard-var.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{--ink:#23264F;--ink2:#5A5E8C;--ink3:#8D91B8;--bg:#EAF6FF;--cream:#FFF8EA;--card:#fff;--line:#E3E8F5;
+:root{--ink:#23264F;--ink2:#5A5E8C;--ink3:#666A98;--bg:#EAF6FF;--cream:#FFF8EA;--card:#fff;--line:#E3E8F5;
 --yellow:#FFC93C;--yellowd:#E69A00;--blue:#4D8BFF;--blued:#2A5BD1;--red:#FF6B6B;--redd:#D63E3E;--green:#3DCB8B;--greend:#1E9A62;--purple:#8B6CFF;--purpled:#5E3FD6;
 --ko:#FF7A6B;--kod:#D9503F;--ma:#4D8BFF;--mad:#2A5BD1;--en:#2FBF7F;--end:#1B8F5A;
 --r:22px;--sh:0 6px 0 rgba(35,38,79,.09),0 14px 30px rgba(35,38,79,.08)}
