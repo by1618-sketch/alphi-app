@@ -164,3 +164,14 @@ Object.assign(ACT,{mineAdd(){const el=$('#mineIn'),w=((el&&el.value)||'').trim()
  mineDel(d){S.mine=S.mine||{words:[]};S.mine.words=S.mine.words.filter(x=>x!==d.w);save();render()},mineGo(){startMine()}});
 {const _p=VIEWS.parent;VIEWS.parent=function(){const h=_p.apply(this,arguments);if(!PAROK)return h;const m='<div class="card"><h3 style="margin-bottom:8px">보충하면 좋은 유형</h3>';return h.includes(m)?h.replace(m,mineCard()+m):h}}
 {const _h=VIEWS.home;VIEWS.home=function(){const h=_h.apply(this,arguments);if(!mineHas())return h;const card=`<button class="card skybtn" data-act="mineGo" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px"><span style="font-size:34px">👪</span><span style="flex:1"><b style="font-weight:400;font-size:18px;display:block">우리 집 낱말</b><span class="mut">우리 가족 이름으로 놀아요</span></span><span class="mut">›</span></button>`;return h.replace('<button class="card skybtn"',card+'<button class="card skybtn"')}}
+
+/* ===== 성취감: 지난번에 틀렸던 문제를 해냈을 때, 별이 밝아졌을 때 눈에 띄게 축하한다 ===== */
+{const _a=answer;answer=function(ok){if(L.fb)return;const q=L.q,t=(q&&q.tag)||'기타',b=starLevel(t),retry=!!(ok&&q&&(q._r||q._srs));_a(ok);
+  const a=starLevel(t);if(a>b){L._up=L._up||{};L._up[t]=a}if(retry)L._re=(L._re||0)+1;
+  const h=$('#fb h3'),p=$('#fb p');
+  if(h&&retry&&h.firstChild&&h.firstChild.nodeType===3)h.firstChild.nodeValue=q._srs?'지난번 어려웠던 문제를 해냈어요! 🏆':'아까 틀린 문제, 이번엔 해냈어요! 💪';
+  if(p&&a>b)p.insertAdjacentHTML('afterbegin',`<b>✨ '${t}' 별이 ${['','켜졌어요','더 밝아졌어요','가장 밝게 반짝여요'][a]}!</b><br>`);
+  if(retry){confetti(24);buzz([30,30,60])}else if(a>b)confetti(16)}}
+{const _v=VIEWS.result;VIEWS.result=function(){const h=_v.apply(this,arguments),up=Object.keys((L&&L._up)||{}),re=(L&&L._re)||0;if(!up.length&&!re)return h;
+  const chips=(re?`<div class="chip" style="background:#FFE9E0;margin:2px">💪 틀렸던 문제 ${re}개를 다시 해냈어요!</div>`:'')+up.map(t=>`<div class="chip" style="background:#FFF6CC;margin:2px">✨ '${t}' 별이 ${['','켜졌어요','더 밝아졌어요','가장 밝게 반짝여요'][L._up[t]]}</div>`).join('');
+  return h.replace('<div style="flex:1"></div>',chips+'<div style="flex:1"></div>')}}
