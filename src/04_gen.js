@@ -19,7 +19,7 @@ k_jamo_hear(p){const L=JAMO[p.set],t=pick(L),pool=p.set[0]==='c'?[...JAMO.c1,...
  const sd=p.set==='t1'?{'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'}[t]:null;const w=sample(pool.filter(x=>x!==t&&x!==sd),3);
  return C('소리를 듣고 알맞은 글자를 찾아요',`<span style="font-size:46px">${t}</span>`,w.map(x=>`<span style="font-size:46px">${x}</span>`),{say:JNAME[t],auto:1,why:`${t}은(는) '${JNAME[t]}'(이)라고 읽어요.`,tag:'자모',key:'jamo'+t})},
 k_trace(p){const g=pick(JAMO[p.set]);return {t:'trace',stem:`'${g}'을(를) 따라 써 보세요`,glyph:g,say:JNAME[g],tag:'자모',why:`'${g}' 잘 썼어요!`}},
-k_init(p){const w=pick(WORDS),ini=choOf(w[0][0]);const wr=sample(WORDS.filter(x=>choOf(x[0][0])!==ini),3),opts=shuffle([w,...wr]);
+k_init(p){const w=pick(p.easy?WORDS.filter(x=>choOf(x[0][0])!=='ㅇ'):WORDS),ini=choOf(w[0][0]);const wr=sample(WORDS.filter(x=>choOf(x[0][0])!==ini),3),opts=shuffle([w,...wr]);
  return {t:'choice',stem:`'${ini}' 소리로 시작하는 낱말은?`,opts:opts.map(p.easy?(x=>em(x[2])):wlab),ans:opts.indexOf(w),say:ini==='ㅇ'?'':w[0],why:`'${w[0]}'은(는) '${ini}'으로 시작해요.`,tag:'첫소리',key:w[0]+ini}},
 k_syl(p){const V=['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'],Cn=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'],T=['ㄴ','ㄹ','ㅁ','ㅇ','ㄱ','ㅂ'];
  const c=pick(Cn),v=pick(V),t=p.bat?pick(T):'',s=syl(c,v,t);const wr=new Set();let g=0;while(wr.size<3&&g++<50){const x=rnd(3);const q=x===0?syl(pick(Cn),v,t):x===1?syl(c,pick(V),t):syl(c,v,p.bat?pick(T):'');if(q!==s)wr.add(q)}

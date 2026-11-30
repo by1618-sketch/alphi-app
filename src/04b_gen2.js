@@ -16,8 +16,8 @@ k_cho_quiz(p){const len=p.three?3:2,pool=WORDS.filter(x=>x[0].length===len),w=pi
 k_josa(p){const T=p.all?[['은','는'],['이','가'],['을','를'],['과','와']]:[['은','는'],['이','가']];const [a,b]=pick(T),n=pick(WORDS.filter(x=>x[0]!=='나무'))[0],has=jongOf(n)>0,r=has?a:b,wr=has?b:a;
  const F={'은':`${n}□ 어디에 있을까요?`,'이':`${n}□ 있어요.`,'을':`나는 ${n}□ 좋아해요.`,'과':`${n}□ 나무를 그렸어요.`}[a];
  return C('□에 알맞은 말을 골라요',r,[wr],{big:F,bigcls:'t',cols:2,why:`'${n}'${has?'은':'는'} 받침이 ${has?'있어서':'없어서'} '${r}'${jongOf(r)?'이':'가'} 맞아요.`,tag:'조사',key:'js'+n+a})},
-k_vocab(){const [w,m]=pick(KVOC);if(rnd(2))return C(`'${w}'의 뜻은?`,m,sample(KVOC.filter(x=>x[1]!==m).map(x=>x[1]),3),{cols:1,why:`${w}: ${m}`,tag:'낱말 뜻',key:'kv'+w});
- return C('뜻에 알맞은 낱말은?',w,sample(KVOC.filter(x=>x[0]!==w).map(x=>x[0]),3),{big:m,bigcls:'t',cols:2,why:`${w}: ${m}`,tag:'낱말 뜻',key:'kw'+w})},
+k_vocab(p){const V=p&&p.lv===3?KVOC.slice(18):KVOC.slice(0,18),[w,m]=pick(V);if(rnd(2))return C(`'${w}'의 뜻은?`,m,sample(V.filter(x=>x[1]!==m).map(x=>x[1]),3),{cols:1,why:`${w}: ${m}`,tag:'낱말 뜻',key:'kv'+w});
+ return C('뜻에 알맞은 낱말은?',w,sample(V.filter(x=>x[0]!==w).map(x=>x[0]),3),{big:m,bigcls:'t',cols:2,why:`${w}: ${m}`,tag:'낱말 뜻',key:'kw'+w})},
 k_animal_sound(p,b){const A=[['강아지','🐶','멍멍'],['고양이','🐱','야옹'],['오리','🦆','꽥꽥'],['닭','🐔','꼬꼬댁'],['소','🐮','음메'],['돼지','🐷','꿀꿀'],['병아리','🐥','삐악삐악'],['개구리','🐸','개굴개굴']];const a=pick(A);return C('누구의 소리일까요?',a[2],sample(A.filter(x=>x!==a).map(x=>x[2]),b==='b'?2:3),{big:em(a[1]),say:a[2],auto:1,cols:1,why:`${a[0]}은(는) '${a[2]}' 해요.`,tag:'동물소리',key:'as'+a[0]})},
 k_mimic(){const [s,r]=pick(MIMIC);return C('□에 알맞은 흉내 내는 말은?',r,sample(MIMIC.filter(x=>x[1]!==r).map(x=>x[1]),3),{big:s,bigcls:'st',cols:2,say:s.replace('□',r),why:s.replace('□',r),tag:'흉내말',key:'mm'+r})},
 k_lit(p){const pas=pick(LIT_KO.filter(x=>x.lv===p.lv)),[q,r,w]=pick(pas.q);return C(q,r,w,{passage:pas.p,cols:1,say:'',why:`정답: ${r}`,tag:'문학 감상',key:'kl'+pas.p.slice(0,8)+q})},
@@ -61,9 +61,9 @@ e_cal(p){const mode=p.mode==='both'?pick(['day','month']):p.mode;const kor=rnd(2
 e_listen_sent(p){const bank=p.hard?SENT_EN_H:SENT_EN_E,s=pick(bank),Q=/^(What|How|Do|Does|Where|Can|Is|Are|Who|When|Why)$/,txt=a=>a.join(' ')+(Q.test(a[0])?'?':'.'),right=txt(s);
  const near=bank.filter(x=>x!==s).sort((a,b)=>Math.abs(a.length-s.length)-Math.abs(b.length-s.length)||rnd(3)-1).slice(0,6);const wr=sample(near,3).map(txt);
  return C('잘 듣고 들은 문장을 찾아요',right,wr,{say:right,lang:'en-US',auto:1,cols:1,why:right,tag:'듣기',key:'ls'+right})},
-e_plural(){const [s,pl]=pick(PLURAL),oth=sample(PLURAL.filter(x=>x[1]!==pl&&x[0]!==s).map(x=>x[1]),3),wr=[s,...oth].slice(0,3);return C(`'${s}'의 복수형(여러 개)은?`,pl,wr,{big:`one ${s} → two ?`,bigcls:'st',cols:2,why:`${s} → ${pl}`,tag:'복수형',key:'pl'+s})},
-e_past(){const [b,pa,reg]=pick(PAST),wr=[b,...sample(PAST.filter(x=>x[1]!==pa&&x[0]!==b).map(x=>x[1]),2)];return C('어제 있었던 일이에요. 알맞은 과거형은?',pa,sample(wr,3),{big:`Yesterday, I ___ . (${b})`,bigcls:'st',cols:2,say:'',why:`${b} → ${pa}${reg?'':' (불규칙 변화)'}`,tag:'과거형',key:'ps'+b})},
-e_prep(){const [s,r,w,k]=pick(PREP);return C(`알맞은 전치사를 골라요<br><small class="mut">${k}</small>`,r,w,{big:s,bigcls:'st',cols:2,say:'',why:`${s.replace('___',r)} — ${k}`,tag:'전치사',key:'pp'+s})},
+e_plural(p){const PP=p&&p.easy?PLURAL.filter(x=>['book','box','bus','dog','toy','dish','child','man','woman','foot','tooth'].includes(x[0])):p&&p.adv?PLURAL.filter(x=>['baby','mouse','leaf','knife','city','story','wolf','foot','tooth','watch','peach'].includes(x[0])):PLURAL,[s,pl]=pick(PP),oth=sample(PLURAL.filter(x=>x[1]!==pl&&x[0]!==s).map(x=>x[1]),3),wr=[s,...oth].slice(0,3);return C(`'${s}'의 복수형(여러 개)은?`,pl,wr,{big:`one ${s} → two ?`,bigcls:'st',cols:2,why:`${s} → ${pl}`,tag:'복수형',key:'pl'+s})},
+e_past(p){const [b,pa,reg]=pick(p&&p.irr?PAST.filter(x=>!x[2]):PAST),wr=[b,...sample(PAST.filter(x=>x[1]!==pa&&x[0]!==b).map(x=>x[1]),2)];return C('어제 있었던 일이에요. 알맞은 과거형은?',pa,sample(wr,3),{big:`Yesterday, I ___ . (${b})`,bigcls:'st',cols:2,say:'',why:`${b} → ${pa}${reg?'':' (불규칙 변화)'}`,tag:'과거형',key:'ps'+b})},
+e_prep(p){const [s,r,w,k]=pick(p&&p.loc?PREP.filter(x=>['in','on','under'].includes(x[1])&&/있어요/.test(x[3])):PREP);return C(`알맞은 전치사를 골라요<br><small class="mut">${k}</small>`,r,w,{big:s,bigcls:'st',cols:2,say:'',why:`${s.replace('___',r)} — ${k}`,tag:'전치사',key:'pp'+s})},
 e_wh(){const [s,r,k]=pick(WHQ);return C('알맞은 의문사를 골라요',r,sample(WHW.filter(x=>x!==r),3),{big:s,bigcls:'st',cols:2,say:'',why:`${s.replace('___',r)} — ${k}`,tag:'의문사',key:'wh'+s})}
 });
 
