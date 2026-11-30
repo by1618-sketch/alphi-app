@@ -114,3 +114,16 @@ Object.assign(ACT,{goSky(){SFX.tap();go('sky')},starTip(d){const t=(S.tags||{})[
 {const _h=VIEWS.home;VIEWS.home=function(){const h=_h.apply(this,arguments),b=curBand(),tot=['ko','ma','en'].reduce((a,s)=>a+skyStars(s,b).length,0),lit=['ko','ma','en'].reduce((a,s)=>a+skyStars(s,b).filter(x=>starLevel(x.tag)>0).length,0);
   const card=`<button class="card skybtn" data-act="goSky" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px"><span style="font-size:34px">✨</span><span style="flex:1"><b style="font-weight:400;font-size:18px;display:block">내 별자리</b><span class="mut">별 ${lit}/${tot}개가 켜졌어요</span></span><span class="mut">›</span></button>`;
   return h.replace('<div class="card"><div class="row"><h3>이번 주</h3>',card+'<div class="card"><div class="row"><h3>이번 주</h3>')}}
+
+/* ===== 부모 대화 카드: 오늘 배운 것으로 부모가 아이에게 건넬 한마디 ===== */
+{const _a=answer;answer=function(ok){const q=L&&L.q;if(L&&!L.fb&&q){if(!ok&&!L._w)L._w=q;if(ok&&!L._g&&!q._r&&!q._srs)L._g=q}_a(ok)}}
+function talkSnap(q){if(!q)return null;let ans='';try{ans=q.t==='choice'?stripH(q.opts[q.ans]):q.t==='num'?String(q.ans):q.t==='order'?q.answer.join(q.joiner||''):''}catch(e){}
+ const st=stripH((q.stem||'')+' '+(q.big||'')).slice(0,80);if(!st)return null;return {st,ans:ans.length<=24?ans:'',why:stripH(q.why).slice(0,90)}}
+{const _f=finish;finish=function(){const u=L.u,g=L._g,w=L._w;_f();if(u&&!u.review&&!u.boss&&!u.jump&&u.id)S.talk={d:today(),s:u.s,t:u.t,g:talkSnap(g),w:talkSnap(w)};save()}}
+const TALK={ko:[t=>`"${t}"에서 배운 낱말로 아이가 짧은 문장을 하나 만들어 보게 해 주세요.`,t=>`"${t}"에서 제일 재미있었던 낱말이 뭐였는지 물어봐 주세요.`,t=>`"${t}"와 관련된 말을 집 안에서 하나 찾아보게 해 주세요.`],
+ ma:[t=>`"${t}" — "왜 그렇게 됐어?" 하고 풀이를 설명해 달라고 해 보세요. 가르쳐 보는 게 가장 좋은 복습이에요.`,t=>`"${t}"와 관련된 물건이나 상황을 집에서 하나 찾아 문제로 만들어 보게 해 주세요.`,t=>`"${t}"에서 아이가 낸 문제를 부모님이 일부러 틀려 보고, 아이가 고쳐 주게 해 보세요.`],
+ en:[t=>`"${t}"에서 배운 말을 아이가 소리 내어 말해 보게 해 주세요. 맞든 틀리든 박수 한 번!`,t=>`"${t}"와 관련된 물건을 집에서 찾아 영어로 말해 보는 놀이를 해 보세요.`,t=>`오늘 배운 영어를 부모님께 가르쳐 달라고 부탁해 보세요. 아이가 선생님이 돼요.`]};
+function talkCard(){const t=S.talk;if(!t||!TALK[t.s])return `<div class="card"><h3 style="margin-bottom:6px">오늘 아이와 나눌 이야기</h3><div class="mut" style="line-height:1.5">레슨을 하나 끝내면, 배운 내용으로 아이에게 건넬 한마디가 여기에 생겨요.</div></div>`;
+ const arr=TALK[t.s],k=hashN(t.d+t.t)%arr.length,when=t.d===today()?'오늘':'최근';
+ return `<div class="card"><h3 style="margin-bottom:6px">${when} 아이와 나눌 이야기</h3><div style="line-height:1.6;font-family:'Pretendard',sans-serif;font-weight:500">💬 ${arr[k](esc(t.t))}</div>${t.w?`<div class="mut" style="margin-top:10px;line-height:1.5">🤔 어려워한 문제: ${esc(t.w.st)}${t.w.ans?` (정답: ${esc(t.w.ans)})`:''}<br>같이 한 번 더 풀어 주세요.</div>`:''}${t.g&&!t.w?`<div class="mut" style="margin-top:10px;line-height:1.5">🌟 잘 푼 문제: ${esc(t.g.st)}${t.g.ans?` → ${esc(t.g.ans)}`:''}<br>"어떻게 풀었어?" 하고 물어봐 주세요.</div>`:''}<div class="mut" style="font-size:12px;margin-top:8px">${esc(t.t)} · ${SUBJ[t.s].n}</div></div>`}
+{const _p=VIEWS.parent;VIEWS.parent=function(){const h=_p.apply(this,arguments);if(!PAROK)return h;const m='<div class="card"><h3 style="margin-bottom:8px">보충하면 좋은 유형</h3>';return h.includes(m)?h.replace(m,talkCard()+m):h}}
