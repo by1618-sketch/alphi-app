@@ -107,3 +107,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 #app:has(#fb) .qwrap{padding-bottom:210px}
 /* 터치 영역 최소 44px (접근성) */
 .btn.sm,.bands button,.seg button,.lhead .x{min-height:44px}.lhead .x{min-width:44px}
+/* 어린이(씨앗·새싹) 문제 화면: 보기 3개는 마지막 칸을 가로로 꽉 채우고, 아래 빈 공간을 줄여 위로 쏠림 방지 */
+.qwrap.band-b .opts>.opt:last-child:nth-child(odd),.qwrap.band-k .opts>.opt:last-child:nth-child(odd){grid-column:1/-1}
+.qwrap.band-b,.qwrap.band-k{padding-top:clamp(8px,4vh,36px)}
+.qwrap.band-b .opt,.qwrap.band-k .opt{min-height:clamp(104px,15vh,150px)}
