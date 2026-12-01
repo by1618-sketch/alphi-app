@@ -53,16 +53,17 @@ parent(){if(!PAROK)return pinView();
   <div class="rowkv"><span>학습 반</span><select class="inp" style="width:140px;padding:8px;font-size:16px" data-act="setband">${BANDS.map(b=>`<option value="${b.id}" ${S.band===b.id?'selected':''}>${b.n}</option>`).join('')}</select></div>
   <div style="height:10px"></div><button class="btn gh sm" style="width:100%" data-act="pinChange">보호자 비밀번호 바꾸기</button><div style="height:10px"></div><button class="btn gh sm" style="width:100%" data-act="lockParent">보호자 화면 잠그기</button><div style="height:10px"></div><button class="btn no sm" style="width:100%" data-act="reset">학습 기록 모두 지우기</button></div><p class="mut" style="text-align:center;font-size:12px;margin:4px 0 8px">앱 버전 ${window.ALPHI_BUILD||'미리보기'}</p>`},
 lesson(){return lessonHTML()},
-result(){const r=L.res,u=L.u,rows=[[IC.piece,`알파이 조각 +<b class="cnt" data-n="${r.pc}">0</b>`],['✨',`경험치 +<b class="cnt" data-n="${r.xp}">0</b> XP`],['⏱️',`${Math.max(1,Math.round(r.secs/60))}분 학습`]];
+result(){const r=L.res,u=L.u,cells=[[IC.piece,`+<span class="cnt" data-n="${r.pc}">0</span>`,'알파이 조각'],['✨',`+<span class="cnt" data-n="${r.xp}">0</span>`,'경험치 XP'],['⏱️',Math.max(1,Math.round(r.secs/60))+'분','학습 시간']];
  const nxt=!u.review&&unitList(u.s,u.b)[u.i+1];
- return `<div class="story" style="padding-top:26px"><div class="art" style="flex:none;height:190px"><div style="width:180px">${mascot(S.pet,{mood:u.boss||r.stars>=3?'trophy':r.stars>=2?'hooray':'happy',hat:S.hat})}</div></div>
- <h2>${u.boss?`${u.t}를 물리쳤어요!`:u.review?'복습 완료!':'레슨 완료!'}</h2>
+ return `<div class="rwrap"><div class="rhero">${mascot(S.pet,{mood:u.boss||r.stars>=3?'trophy':r.stars>=2?'hooray':'happy',hat:S.hat})}</div>
+ <h2>${u.boss?`${u.t}를 물리쳤어요!`:u.review?'복습 완료!':r.stars>=3?'완벽해요!':r.stars>=2?'잘했어요!':'레슨 완료!'}</h2>
+ <div class="rsub">${u.review?'기억이 더 단단해졌어요':u.t}</div>
  ${u.review?'':`<div class="rstars">${[1,2,3].map(n=>`<span class="rs ${n<=r.stars?'on':''}">${emi('⭐')}</span>`).join('')}</div>`}
- <div class="card" style="text-align:left;margin:6px 0 10px">${rows.map(x=>`<div class="rowkv"><span class="row" style="gap:8px"><span style="width:26px;display:inline-flex">${x[0]}</span><span>${x[1]}</span></span></div>`).join('')}<div class="rowkv"><span>🎯 정답</span><span style="text-align:right">${L.ok}문제 (${r.perfect?'한 번도 안 틀렸어요!':'틀린 것은 복습에 담았어요'})</span></div></div>
+ <div class="rgrid">${cells.map(x=>`<div class="rcell"><i>${x[0]}</i><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
+ <div class="rnote">🎯 ${L.ok}문제 정답 · ${r.perfect?'한 번도 안 틀렸어요!':'틀린 것은 복습에 담았어요'}</div>
  ${r.lvUp?`<div class="chip" style="background:#EDE6FF;margin-bottom:6px">🎊 레벨 ${lvOf(S.xp)} 달성!</div>`:''}
  ${r.nf.map(k=>`<div class="chip" style="background:#FFF3D0;margin:2px">🐾 새 친구 ${CH[k].n}를 만났어요!</div>`).join('')}${r.nb.map(b=>`<div class="chip" style="background:#E5FAF0;margin:2px">${b[2]} ${b[1]} 칭호를 얻었어요!</div>`).join('')}
- <div style="flex:1"></div>${nxt&&unlocked(nxt)?`<button class="btn ok" data-act="start" data-id="${nxt.id}">${emi(nxt.ic)} 다음 · ${nxt.t}</button><div style="height:10px"></div>`:''}<button class="btn ${nxt&&unlocked(nxt)?'gh':''}" data-act="leave">${u.review?'돌아가기':'지도로 돌아가기'}</button></div>`},
-story(){const n=cur.n||0;const S4=[
+ <div style="flex:1"></div>${nxt&&unlocked(nxt)?`<button class="btn ok" data-act="start" data-id="${nxt.id}">${emi(nxt.ic)} 다음 · ${nxt.t}</button><div style="height:10px"></div>`:''}<button class="btn ${nxt&&unlocked(nxt)?'gh':''}" data-act="leave">${u.review?'돌아가기':'지도로 돌아가기'}</button></div>`},story(){const n=cur.n||0;const S4=[
   {art:scene(5,{pet:'alphi',mood:'joy'}),h:'바다 위 작은 섬, 알파이 섬',p:'이 섬에서는 글자가 반짝이고 숫자가 노래해요.<br>섬 한가운데엔 별빛 등대가 밤마다 길을 비춰 줬어요.'},
   {art:scene(0,{pet:'alphi',mood:'sad'}),h:'그런데 어느 밤, 불이 꺼졌어요',p:'심술쟁이 먹구름이 등대 불을 훅 불어 껐어요.<br>빛 조각은 한글 숲·수학 바다·영어 언덕으로 흩어졌어요.'},
   {art:`<div style="display:flex;gap:4px;align-items:flex-end;justify-content:center"><div style="width:44%">${mascot('alphi',{mood:'happy',pose:'wave'})}</div><div style="width:24%">${mascot('pi',{mood:'happy'})}</div><div style="width:24%">${mascot('delta',{mood:'happy'})}</div></div>`,h:'나는 알파이! 방금 알에서 깼어',p:'파이와 델타도 함께 있어. 우린 배운 만큼 자라나 봐!<br>같이 빛 조각을 모아서 등대를 다시 켜 줄래?'}];
