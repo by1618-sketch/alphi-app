@@ -19,9 +19,9 @@ const bossDone=s=>Object.keys(S.units).some(k=>k.startsWith(s+'.')&&k.endsWith('
 const freeUnit=(s,b)=>unitList(s,b).find(u=>unlocked(u)&&starsOf(u.id)<1);
 /* ---------- 시작 ---------- */
 function startUnit(id){const u=UNITS[id];if(!u)return;if(!unlocked(u)){toast('앞 단계를 먼저 클리어해요 🔒');return}
- if(S.set.limit&&minToday()>=S.set.limit){modal(`<div style="font-size:60px">🌙</div><h2>오늘은 여기까지!</h2><p>오늘 정한 학습 시간 ${S.set.limit}분을 다 채웠어요.<br>눈도 쉬고 내일 또 만나요.</p><button class="btn" data-act="closeModal">알겠어요</button>`);return}
+ const CAP=S.set.limit||(S.band==='a'?5:0);if(CAP&&minToday()>=CAP){modal(`<div style="font-size:60px">🌙</div><h2>오늘은 여기까지!</h2><p>오늘 정한 학습 시간 ${CAP}분을 다 채웠어요.<br>눈도 쉬고 내일 또 만나요.</p><button class="btn" data-act="closeModal">알겠어요</button>`);return}
  S.adapt=S.adapt||{};const tier=u.boss?0:(S.adapt[id]||0);L=mkLesson(u,makeLesson(u,tier));L.tier=tier;S.lastSubj=u.s;setQ();go('lesson')}
-function mkLesson(u,qs){const lim=u.b!=='b';return {u,qs,idx:0,hearts:5,max:5,limited:lim,ok:0,first:0,base:qs.length,t0:Date.now(),fb:null,wrongCount:0,fresh:true,newbadges:[],tier:0,run:0}}
+function mkLesson(u,qs){const lim=!YB(u.b);return {u,qs,idx:0,hearts:5,max:5,limited:lim,ok:0,first:0,base:qs.length,t0:Date.now(),fb:null,wrongCount:0,fresh:true,newbadges:[],tier:0,run:0}}
 function adaptTier(dir){const nt=Math.max(-1,Math.min(1,L.tier+dir));if(nt===L.tier||L.u.boss)return;L.tier=nt;const k=L.idx+1,rest=L.qs.slice(k),ret=rest.filter(x=>x._r),fresh=rest.length-ret.length;
  if(fresh>0){const seen=new Set(L.qs.slice(0,k).map(x=>x.key)),nq=makeLesson(Object.assign({},L.u,{n:fresh+3}),nt).filter(x=>!seen.has(x.key)).slice(0,fresh);if(nq.length===fresh)L.qs=[...L.qs.slice(0,k),...nq,...ret]}
  setTimeout(()=>toast(dir>0?'잘하고 있어요! 조금 더 어려운 문제로 바꿨어요 🔥':'천천히 가요. 조금 쉬운 문제로 바꿨어요 🌱'),900)}
@@ -33,7 +33,7 @@ function startReview(){const d=S.srs.filter(x=>x.due<=today());if(!d.length){mod
 function startPractice(){closeModal();const b=S.viewBand||S.band||'k',mix=[];for(const s of Object.keys(PATHS))for(const u of ORDER[s][b]){if(u.boss)continue;if(starsOf(u.id)>=1||u.i<2)if(u.gen!=='k_trace'&&u.gen!=='e_trace')mix.push([u.gen,u.p])}
  const u={id:'practice',t:'랜덤 연습',s:'ko',b,gen:'mix',mix,n:8,ic:'🎲',review:true};L=mkLesson(u,makeLesson(u));setQ();go('lesson')}
 /* ---------- 렌더 ---------- */
-function heartsH(){if(!L.limited)return `<div class="hearts" id="hearts">♾️</div>`;return `<div class="hearts" id="hearts">${Array.from({length:L.max},(_,i)=>i<L.hearts?emi('❤️'):art('r_broken','a3 dead')).join('')}</div>`}
+function heartsH(){if(L.u.b==='a')return '<div class="hearts"></div>';if(!L.limited)return `<div class="hearts" id="hearts">♾️</div>`;return `<div class="hearts" id="hearts">${Array.from({length:L.max},(_,i)=>i<L.hearts?emi('❤️'):art('r_broken','a3 dead')).join('')}</div>`}
 function lessonHTML(){const u=L.u,q=L.q,pct=Math.round(L.idx/L.qs.length*100);
  const boss=u.boss?`<div class="boss" id="bossbar"><div class="bm">${emi(u.ic)}</div><div style="flex:1"><div style="font-size:15px;margin-bottom:4px">${u.t}</div><div class="hp"><i id="hp" style="width:${Math.round((1-L.idx/L.qs.length)*100)}%"></i></div></div></div>`:'';
  const head=`<div class="lhead"><button class="x" data-act="quit" aria-label="나가기">✕</button><div class="prog"><i style="width:${pct}%"></i></div>${heartsH()}</div>`;
@@ -43,18 +43,18 @@ function qHTML(q){const sayB=q.say?`<button class="say" data-act="say" aria-labe
  const bigH=q.big?`<div class="big ${q.bigcls||''}">${q.big}</div>`:'';
  const stage=(bigH||sayB||q.passage)?`<div class="stage">${q.passage?`<div class="passage">${esc(q.passage)}</div>`:''}${bigH}${sayB}</div>`:'';
  if(q.t==='choice'){const cc=q.cols===1?'c1':q.cols===3?'c3':q.cols===2?'':q.opts.length===2?'c1':'';
-  const inst=L.u.b==='b'||L.u.b==='k';
+  const inst=YB(L.u.b)||L.u.b==='k';
   return `${stem}${stage}<div class="opts ${cc}">${q.opts.map((o,i)=>`<button class="opt ${L.sel===i?'sel':''}" data-act="opt" data-i="${i}">${EMAP[o]?`<span class="em">${emi(o)}</span>`:o}</button>`).join('')}</div>${inst?'':`<div style="height:16px"></div><button class="btn" data-act="check" ${L.sel<0?'disabled':''}>확인</button>`}`}
  if(q.t==='order'){const used=new Set(L.slots);return `${stem}${stage}<div class="slots">${L.slots.length?L.slots.map((ti,k)=>`<button class="tile" data-act="untile" data-i="${k}">${esc(q.tiles[ti])}</button>`).join(''):'<span class="mut">여기에 놓아요</span>'}</div><div class="bank">${q.tiles.map((t,i)=>`<button class="tile ${used.has(i)?'used':''}" data-act="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div><button class="btn" data-act="check" ${L.slots.length===q.tiles.length?'':'disabled'}>확인</button>`}
  if(q.t==='num'){return `${stem}${stage}<div style="text-align:center"><div class="ans">${esc(L.entry)||'<span style="color:#CBD3EC">?</span>'}</div></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="opt" data-act="key" data-k="${n}">${n}</button>`).join('')}<button class="opt" data-act="key" data-k="${q.dec?'.':'del'}" aria-label="${q.dec?'소수점':'지우기'}">${q.dec?'.':'⌫'}</button><button class="opt" data-act="key" data-k="0">0</button><button class="opt" data-act="key" data-k="${q.dec?'del':'ok'}" aria-label="${q.dec?'지우기':'확인'}">${q.dec?'⌫':'✔'}</button></div><button class="btn" data-act="check" ${L.entry?'':'disabled'}>확인</button>`}
- if(q.t==='match'){const P=q.pairs;return `${stem}<div class="pairs" style="margin-top:14px"><div class="col">${L.mLo.map(i=>`<button class="opt ${L.mDone.includes(i)?'right dim':''} ${L.mL===i?'sel':''}" data-act="mL" data-i="${i}">${esc(P[i][0])}</button>`).join('')}</div><div class="col">${L.mR.map(i=>`<button class="opt ${L.mDone.includes(i)?'right dim':''}" data-act="mR" data-i="${i}">${esc(P[i][1])}</button>`).join('')}</div></div>`}
+ if(q.t==='match'){const P=q.pairs;return `${stem}<div class="pairs" style="margin-top:14px"><div class="col">${L.mLo.map(i=>`<button class="opt ${L.mDone.includes(i)?'right dim':''} ${L.mL===i?'sel':''}" data-act="mL" data-i="${i}">${(EMAP[P[i][0]]?emi(P[i][0]):esc(P[i][0]))}</button>`).join('')}</div><div class="col">${L.mR.map(i=>`<button class="opt ${L.mDone.includes(i)?'right dim':''}" data-act="mR" data-i="${i}">${(EMAP[P[i][1]]?emi(P[i][1]):esc(P[i][1]))}</button>`).join('')}</div></div>`}
  if(q.t==='trace'){return `${stem}<div class="cvw" id="cvw"><canvas id="cvg"></canvas><canvas id="cv"></canvas></div><div class="row" style="gap:12px"><button class="btn gh" data-act="clr">지우기</button><button class="btn ok" data-act="traceOk">다 썼어요</button></div>`}
  return stem}
 /* ---------- 정답 처리 ---------- */
 function answer(ok){if(L.fb)return;const q=L.q;L.fb={ok};
- if(!q._r&&!q._srs&&!L.u.boss&&!L.u.review&&L.u.b!=='b'){if(ok){L.run=L.run>0?L.run+1:1}else{L.run=L.run<0?L.run-1:-1}
+ if(!q._r&&!q._srs&&!L.u.boss&&!L.u.review&&!YB(L.u.b)){if(ok){L.run=L.run>0?L.run+1:1}else{L.run=L.run<0?L.run-1:-1}
   if(L.run>=3&&L.tier<1){adaptTier(1);L.run=0}else if(L.run<=-2&&L.tier>-1){adaptTier(-1);L.run=0}}
- S.tot.q++;const sj=S.subj[q.sub||L.u.s]||S.subj.ko;sj.q++;S.tags=S.tags||{};const tg=S.tags[q.tag||'기타']=S.tags[q.tag||'기타']||{q:0,ok:0};tg.q++;
+ if(q.goal)goalRec(q.goal,ok);S.tot.q++;const sj=S.subj[q.sub||L.u.s]||S.subj.ko;sj.q++;S.tags=S.tags||{};const tg=S.tags[q.tag||'기타']=S.tags[q.tag||'기타']||{q:0,ok:0};tg.q++;
  const h=S.hist[today()]=S.hist[today()]||{m:0,q:0,ok:0};h.q++;
  L.combo=ok?(L.combo||0)+1:0;if(ok){S.tot.ok++;sj.ok++;tg.ok++;h.ok++;L.ok++;if(!q._r&&!q._tr)L.first++;SFX.ok();buzz(15);srsUp(q,true);if(L.u.boss){hit()}}
  else{L.hearts=L.limited?L.hearts-1:L.hearts;L.wrongCount++;SFX.no();buzz([40,40,40]);srsAdd(q);if(!q._r&&!q._srs)L.qs.push(Object.assign({},q,{_r:1}));else if(q._srs){}

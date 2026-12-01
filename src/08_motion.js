@@ -5,7 +5,7 @@ let LASTV='';
   if(cur.v!==prev&&view){view.classList.remove('vin');void view.offsetWidth;view.classList.add('vin')}
   if(cur.v==='result'&&prev!=='result')resultFx()}}
 // 보기 선택은 화면 전체를 다시 그리지 않고 표시만 바꿈
-ACT.opt=function(d){const i=+d.i,q=L.q;if(L.fb)return;SFX.tap();L.selSub=i;if(L.u.b==='b'||L.u.b==='k'){answer(i===q.ans);return}
+ACT.opt=function(d){const i=+d.i,q=L.q;if(L.fb)return;SFX.tap();L.selSub=i;if(YB(L.u.b)||L.u.b==='k'){answer(i===q.ans);return}
  L.sel=i;document.querySelectorAll('.opts .opt').forEach((b,k)=>{b.classList.toggle('sel',k===i);if(k===i){b.classList.remove('tapfx');void b.offsetWidth;b.classList.add('tapfx')}});
  const c=document.querySelector('[data-act=check]');if(c)c.removeAttribute('disabled')};
 function burst(x,y,n=14,em=['✨','⭐','💛','🌟']){if(RM())return;const f=document.createElement('div');f.className='burst';f.style.left=x+'px';f.style.top=y+'px';

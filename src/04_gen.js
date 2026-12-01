@@ -14,7 +14,7 @@ const THINGS=[['사과','개'],['구슬','개'],['스티커','장'],['연필','�
 const lbl=n=>String(n).replace('-','−');
 const GEN={
 /* ---- 한글 ---- */
-k_listen_pic(p,b){const w=pick(WORDS),o=[w,...sample(WORDS.filter(x=>x!==w),b==='b'?2:3)];const opts=shuffle(o);return {t:'choice',stem:'잘 듣고 알맞은 그림을 찾아요',say:w[0],auto:1,opts:opts.map(x=>em(x[2])),ans:opts.indexOf(w),why:`'${w[0]}' ${w[2]}`,tag:'낱말',key:w[0]}},
+k_listen_pic(p,b){const w=pick(WORDS),o=[w,...sample(WORDS.filter(x=>x!==w),YB(b)?2:3)];const opts=shuffle(o);return {t:'choice',stem:'잘 듣고 알맞은 그림을 찾아요',say:w[0],auto:1,opts:opts.map(x=>em(x[2])),ans:opts.indexOf(w),why:`'${w[0]}' ${w[2]}`,tag:'낱말',key:w[0]}},
 k_jamo_hear(p){const L=JAMO[p.set],t=pick(L),pool=p.set[0]==='c'?[...JAMO.c1,...JAMO.c2,...JAMO.c3]:p.set[0]==='v'?[...JAMO.v1,...JAMO.v2]:p.set==='t1'?[...JAMO.t1,'ㄱ','ㄷ','ㅂ','ㅅ','ㅈ']:[...JAMO.t2,'ㅏ','ㅓ','ㅗ','ㅜ'];
  const sd=p.set==='t1'?{'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'}[t]:null;const w=sample(pool.filter(x=>x!==t&&x!==sd),3);
  return C('소리를 듣고 알맞은 글자를 찾아요',`<span style="font-size:46px">${t}</span>`,w.map(x=>`<span style="font-size:46px">${x}</span>`),{say:JNAME[t],auto:1,why:`${t}은(는) '${JNAME[t]}'(이)라고 읽어요.`,tag:'자모',key:'jamo'+t})},
@@ -38,12 +38,12 @@ k_prov(p){const [f,a,m]=pick(PROV);if(p.mean)return C(`'${f} ${a}' 속담의 뜻
 k_idiom(){const [e,m]=pick(IDIOM);return C(`'${e}'의 뜻은?`,m,sample(IDIOM.filter(x=>x[1]!==m).map(x=>x[1]),3),{cols:1,why:`${e} → ${m}`,tag:'관용표현',key:e})},
 k_hanja(){const [i,m]=pick(HANJA);if(rnd(2))return C(`'${i}'의 뜻은?`,m,sample(HANJA.filter(x=>x[0]!==i).map(x=>x[1]),3),{cols:1,why:`${i}: ${m}`,tag:'한자성어',key:i});return C('뜻에 알맞은 한자성어는?',i,sample(HANJA.filter(x=>x[0]!==i).map(x=>x[0]),3),{big:m,bigcls:'t',why:`${i}: ${m}`,tag:'한자성어',key:i+'r'})},
 /* ---- 수학 ---- */
-m_count(p,b){const max=p.max,n=rint(1,max),e=pick(EMO);return Object.assign({stem:'모두 몇 개일까요?',big:dots(n,e),say:'',why:`${n}개예요.`,tag:'세기',key:'c'+n+e,t:'choice'},optsOf(n,b==='b'?3:4,2,1))},
+m_count(p,b){const max=p.max,n=rint(1,max),e=pick(EMO);return Object.assign({stem:'모두 몇 개일까요?',big:dots(n,e),say:'',why:`${n}개예요.`,tag:'세기',key:'c'+n+e,t:'choice'},optsOf(n,YB(b)?3:4,2,1))},
 m_hear(p){const n=rint(1,p.max);return Object.assign({t:'choice',stem:'들려주는 수를 찾아요',say:NAT[n]||String(n),auto:1,why:`${NAT[n]}은(는) ${n}이에요.`,tag:'수 읽기',key:'h'+n},optsOf(n,4,2,1))},
 m_cmp_groups(p){const m=p.max;let a=rint(1,m),c=rint(1,m);if(rnd(7)&&a===c)c=a===m?a-1:a+1;const e=pick(EMO),e2=pick(EMO.filter(x=>x!==e));const big=`<div style="display:flex;gap:18px;align-items:center;justify-content:center"><div>${dots(a,e,1)}</div><b style="font-weight:400;color:#8D91B8">VS</b><div>${dots(c,e2,1)}</div></div>`;
  const right=a===c?'같아요':a>c?'왼쪽':'오른쪽';return C('어느 쪽이 더 많을까요?',right,['왼쪽','오른쪽','같아요'].filter(x=>a!==c||x==='같아요'||true),{big,cols:3,why:`왼쪽 ${a}개, 오른쪽 ${c}개예요.`,tag:'비교',key:`g${a}${c}${e}`})},
 m_shape(p){const names=['동그라미','네모','세모','별','하트','직사각형','마름모','오각형','육각형','타원'].slice(0,p.pool),n=pick(names);return C('이 도형의 이름은?',n,sample(names.filter(x=>x!==n),3),{big:shapeSvg(n,pick(['#FFC93C','#79AAFF','#FF8A8A','#6BE8B0','#C0A8FF'])),say:'',why:`이 도형은 '${n}'이에요.`,tag:'도형',key:'s'+n})},
-m_next(p,b){const st=p.step,s=rint(1,Math.max(1,p.max-3*st)),ans=s+(b==='b'?2:3)*st;const seq=b==='b'?[s,s+st,'?']:[s,s+st,s+2*st,'?'];return Object.assign({t:'choice',stem:'빈칸에 들어갈 수는?',big:seq.join(' · '),bigcls:'t',why:`${seq.slice(0,-1).join(', ')} 다음은 ${ans}이에요.`,tag:'수 순서',key:'n'+s},optsOf(b==='b'?s+2*st:ans,4,2,1))},
+m_next(p,b){const st=p.step,s=rint(1,Math.max(1,p.max-3*st)),ans=s+(YB(b)?2:3)*st;const seq=YB(b)?[s,s+st,'?']:[s,s+st,s+2*st,'?'];return Object.assign({t:'choice',stem:'빈칸에 들어갈 수는?',big:seq.join(' · '),bigcls:'t',why:`${seq.slice(0,-1).join(', ')} 다음은 ${ans}이에요.`,tag:'수 순서',key:'n'+s},optsOf(YB(b)?s+2*st:ans,4,2,1))},
 m_cmp_num(p){const a=rint(1,p.max);let c=rint(1,p.max);while(c===a)c=rint(1,p.max);const big=rnd(2);return C(big?'더 큰 수는?':'더 작은 수는?',String(big?Math.max(a,c):Math.min(a,c)),[String(big?Math.min(a,c):Math.max(a,c))],{big:`${a}  ${c}`,cols:2,why:`${a}와(과) ${c}을(를) 비교해 봐요.`,tag:'수 비교',key:`${a}v${c}${big}`})},
 m_add(p,b){const a=rint(1,p.max-1),c=rint(1,p.max-a),ans=a+c,big=p.vis?`<div style="display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap">${dots(a,'🍎',1)}<b style="font-size:40px;font-weight:400">+</b>${dots(c,'🍎',1)}</div>`:`${a} + ${c}`;
  if(p.kb)return {t:'num',stem:`${a} + ${c} = ?`,big:'',ans,why:`${a} + ${c} = ${ans}`,tag:'덧셈',key:`a${a}+${c}`};return Object.assign({t:'choice',stem:p.vis?`${a} + ${c} = ?`:'계산해 보세요',big,bigcls:p.vis?'':'t',why:`${a} + ${c} = ${ans}`,tag:'덧셈',key:`a${a}+${c}`},optsOf(ans,4,2,0))},
@@ -81,11 +81,11 @@ m_neg(){const t=rint(0,2);if(t===0){const a=-rint(1,9);let c=-rint(1,9);while(c=
  if(t===1){const a=-rint(1,6),c=rint(a*-1+1,12),ans=a+c;return Object.assign({t:'choice',stem:'계산해 보세요',big:`${lbl(a)} + ${c}`,bigcls:'t',why:`수직선에서 ${lbl(a)}에서 오른쪽으로 ${c}칸 → ${ans}`,tag:'음수',key:`n+${a}${c}`},optsOf(ans,4,3,-20))}
  const a=rint(1,8),c=rint(a+1,14),ans=a-c;const o=numOpts(ans,4,3,-20);return {t:'choice',stem:'계산해 보세요',big:`${a} − ${c}`,bigcls:'t',opts:o.map(lbl),ans:o.indexOf(ans),why:`${a} − ${c} = ${lbl(ans)}`,tag:'음수',key:`n-${a}${c}`}},
 /* ---- 영어 ---- */
-e_letter(p,b){const L=p.set==='A-F'?ALPHA.slice(0,6):ALPHA.slice(6),t=pick(L),wr=sample(ALPHA.filter(x=>x!==t),b==='b'?2:3);return C('소리를 듣고 알파벳을 찾아요',`<span style="font-size:46px">${t}</span>`,wr.map(x=>`<span style="font-size:46px">${x}</span>`),{say:t,lang:'en-US',auto:1,why:`${t} ${t.toLowerCase()}`,tag:'알파벳',key:'L'+t})},
+e_letter(p,b){const L=p.set==='A-F'?ALPHA.slice(0,6):ALPHA.slice(6),t=pick(L),wr=sample(ALPHA.filter(x=>x!==t),YB(b)?2:3);return C('소리를 듣고 알파벳을 찾아요',`<span style="font-size:46px">${t}</span>`,wr.map(x=>`<span style="font-size:46px">${x}</span>`),{say:t,lang:'en-US',auto:1,why:`${t} ${t.toLowerCase()}`,tag:'알파벳',key:'L'+t})},
 e_trace(p){const L=p.set==='A-F'?ALPHA.slice(0,6):ALPHA.slice(6),g=pick(L);return {t:'trace',stem:`'${g}'를 따라 써 보세요`,glyph:g,say:g,lang:'en-US',tag:'알파벳',why:`${g} 잘 썼어요!`}},
 e_case(){const L=sample(ALPHA,4);return {t:'match',stem:'대문자와 소문자 짝을 찾아요',pairs:L.map(x=>[x,x.toLowerCase()]),tag:'알파벳',why:'대문자와 소문자를 잘 이었어요!'}},
 e_phonics(){const w=pick(WORDS),L=w[1][0].toUpperCase(),wr=sample(WORDS.filter(x=>x[1][0].toUpperCase()!==L),3),opts=shuffle([w,...wr]);return {t:'choice',stem:`'${L}'${'MN'.includes(L)?'으로':'로'} 시작하는 단어는?`,big:L,opts:opts.map(wlabE),ans:opts.indexOf(w),say:L,lang:'en-US',why:`${w[1]} — ${w[0]}`,tag:'파닉스',key:'ph'+w[1]}},
-e_word_pic(p,b){const pool=p.cat?WORDS.filter(w=>w[3]===p.cat):WORDS,w=pick(pool),k=b==='b'?2:3,wr=sample(pool.filter(x=>x!==w),k);const opts=shuffle([w,...wr]);
+e_word_pic(p,b){const pool=p.cat?WORDS.filter(w=>w[3]===p.cat):WORDS,w=pick(pool),k=YB(b)?2:3,wr=sample(pool.filter(x=>x!==w),k);const opts=shuffle([w,...wr]);
  if(p.dir==='listen'||(p.dir==='mix'&&rnd(2)))return {t:'choice',stem:'잘 듣고 알맞은 그림을 찾아요',say:w[1],lang:'en-US',auto:1,opts:opts.map(x=>em(x[2])),ans:opts.indexOf(w),why:`${w[1]} = ${w[0]}`,tag:'단어',key:'wl'+w[1]};
  return {t:'choice',stem:'이 그림은 영어로 무엇일까요?',big:w[2],bigcls:'xl',opts:opts.map(x=>x[1]),ans:opts.indexOf(w),say:'',why:`${w[1]} = ${w[0]}`,tag:'단어',key:'wp'+w[1]}},
 e_color(p,b){const c=pick(COLORS),wr=sample(COLORS.filter(x=>x!==c),2);const o=shuffle([c,...wr]);if(rnd(2))return {t:'choice',stem:'잘 듣고 알맞은 색을 찾아요',say:c[1],lang:'en-US',auto:1,opts:o.map(x=>colDot(x[2])),ans:o.indexOf(c),why:`${c[1]} = ${c[0]}`,tag:'색깔',key:'cl'+c[1]};
@@ -102,7 +102,7 @@ e_read(p){const pas=pick(READ.filter(x=>x.lv===p.lv)),[q,r,w]=pick(pas.q);return
 };
 const subjOf=g=>g[0]==='k'?'ko':g[0]==='m'?'ma':'en';
 let TIER=0;
-const BCAP={b:10,k:30,e12:100,e34:1000,e56:1000};
+const BCAP={a:5,b:10,k:30,e12:100,e34:1000,e56:1000};
 const SCALE=new Set(['m_add','m_sub','m_cmp_num','m_eq','m_parity','m_cmp_expr']);
 /* 적응형 난이도: tier -1(쉬움) 0(기본) +1(어려움)에 따라 생성 매개변수 조정 */
 function adjP(gn,p,b,t){if(!t)return p;const q=Object.assign({},p);

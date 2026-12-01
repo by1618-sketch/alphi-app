@@ -20,7 +20,11 @@ P.ko.b.push(['동물 소리 맞히기','🐶','k_animal_sound',{}]);
 P.en.e34.push(['전치사 더 알아보기','📍','e_prep',{}]);
 P.en.e56.push(['복수형 심화','🧮','e_plural',{adv:1}]);
 const UNITS={};const ORDER={};
+const BOSS_A={ko:['알파이와 마무리','🐣'],ma:['알파이와 마무리','🐣'],en:['알파이와 마무리','🐣']};
+function buildUnits(){for(const k of Object.keys(UNITS))delete UNITS[k];for(const k of Object.keys(ORDER))delete ORDER[k];
 for(const s of Object.keys(PATHS)){ORDER[s]={};for(const b of Object.keys(PATHS[s])){const raw=PATHS[s][b];
- const arr=raw.map((u,i)=>({id:`${s}.${b}.${i}`,s,b,i,t:u[0],ic:u[1],gen:u[2],p:u[3],n:u[4]||8}));
- arr.push({id:`${s}.${b}.boss`,s,b,i:arr.length,t:BOSS[s][0],ic:BOSS[s][1],gen:'mix',mix:raw.filter(u=>u[2]!=='k_trace'&&u[2]!=='e_trace').map(u=>[u[2],u[3]]),n:12,boss:true});
- ORDER[s][b]=arr;arr.forEach(u=>UNITS[u.id]=u)}}
+ const arr=raw.map((u,i)=>({id:`${s}.${b}.${i}`,s,b,i,t:u[0],ic:u[1],gen:u[2],p:u[3],n:u[4]||(b==='a'?5:8)}));
+ const bs=b==='a'?BOSS_A[s]:BOSS[s];
+ arr.push({id:`${s}.${b}.boss`,s,b,i:arr.length,t:bs[0],ic:bs[1],gen:'mix',mix:raw.filter(u=>u[2]!=='k_trace'&&u[2]!=='e_trace').map(u=>[u[2],u[3]]),n:b==='a'?6:12,boss:true});
+ ORDER[s][b]=arr;arr.forEach(u=>UNITS[u.id]=u)}}}
+buildUnits();

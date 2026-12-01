@@ -19,7 +19,7 @@ function learnCard(u,ex){window.__lc={u,q:ex};const sayText=stripH(ex.stem)+'. '
   _start(id)}}
 /* 2) 어린 반: 처음 틀리면 정답을 바로 보여 주지 않고 한 번 더 고르게 함 */
 {const _opt=ACT.opt;ACT.opt=function(d){const q=L&&L.q;if(!q||L.fb)return;const i=+d.i;
-  if((L.u.b==='b'||L.u.b==='k')&&q.t==='choice'&&q.opts.length>=3&&i!==q.ans&&!q._miss){q._miss=1;q._r=1;L.combo=0;SFX.no();buzz(30);
+  if((YB(L.u.b)||L.u.b==='k')&&q.t==='choice'&&q.opts.length>=3&&i!==q.ans&&!q._miss){q._miss=1;q._r=1;L.combo=0;SFX.no();buzz(30);
    const b=document.querySelector(`.opts .opt[data-i="${i}"]`);if(b){b.classList.add('wrong');setTimeout(()=>{b.classList.remove('wrong');b.classList.add('dim')},420)}
    const qm=$('#qm');if(qm){qm.innerHTML=mascot(S.pet,{mood:'think',hat:S.hat});}
    toast('아깝다! 한 번 더 골라 볼까? 🤔');if(q.say)setTimeout(()=>say(q.say,q.lang),700);noteFast(false,q);return}
@@ -32,7 +32,7 @@ function noteFast(ok,q){const dt=Date.now()-(L.qT0||0),lim=(q.auto&&q.say?1600:0
 {const _answer=answer;answer=function(ok){if(L.fb)return;const q=L.q;if(!q._miss||ok)noteFast(ok,q);_answer(ok)}}
 /* 4) 쉬는 시간: 이어서 오래 하면 레슨이 끝난 뒤 눈 쉬기 안내 */
 function careTick(){const now=Date.now(),c=S.care;if(!c.since||now-(c.last||0)>5*60000)c.since=now;c.last=now}
-function breakDue(){const c=S.care,lim=(S.band==='b'||S.band==='k')?10:15;return c.since&&Date.now()-c.since>=lim*60000}
+function breakDue(){const c=S.care,lim=S.band==='a'?5:(YB(S.band)||S.band==='k')?10:15;return c.since&&Date.now()-c.since>=lim*60000}
 {const _s=startUnit;startUnit=function(id,f){careTick();_s(id,f)}}
 {const _finish=finish;finish=function(){careTick();const u=L.u;_finish();
   if(u.jump)jumpResult(u);
@@ -147,10 +147,10 @@ Object.assign(ACT,{dayBye(){closeModal();toast('알파이도 쉬러 갈게요 �
 const MINE_MAX=12,MINE_MIN=3,mineWords=()=>((S.mine&&S.mine.words)||[]).filter(w=>/^[가-힣]{1,5}$/.test(w));
 const mineHas=()=>mineWords().length>=MINE_MIN;
 GEN.k_mine=function(p,b){const mw=mineWords(),pad=sample(WORDS.map(x=>x[0]).filter(x=>!mw.includes(x)),6),pickOthers=(w,n,f)=>{const o=[...new Set([...sample(mw.filter(x=>x!==w&&f(x)),n),...pad.filter(f)])].filter(x=>x!==w);return o.slice(0,n)};
- const w=pick(mw),kind=pick(b==='b'?['first','hear','cnt']:['first','hear','cnt','head','last']),nopt=b==='b'?2:3;
+ const w=pick(mw),kind=pick(YB(b)?['first','hear','cnt']:['first','hear','cnt','head','last']),nopt=YB(b)?2:3;
  if(kind==='first'){const ini=choOf(w[0]);const wr=pickOthers(w,nopt,x=>choOf(x[0])!==ini);if(wr.length<nopt)return null;return C(`'${ini}' 소리로 시작하는 낱말은?`,w,wr,{say:ini==='ㅇ'?'':w,why:`'${w}'은(는) '${ini}'으로 시작해요.`,tag:'우리 낱말',key:'mf'+w})}
  if(kind==='hear'){const wr=pickOthers(w,nopt,()=>true);return C('잘 듣고 알맞은 낱말을 찾아요',w,wr,{say:w,auto:1,why:`'${w}'이에요.`,tag:'우리 낱말',key:'mh'+w})}
- if(kind==='cnt'){const n=w.length;return Object.assign({t:'choice',stem:`'${w}'은(는) 몇 글자일까요?`,big:`<span style="font-size:1.4em">${w}</span>`,say:w,why:`'${w}'은(는) ${n}글자예요.`,tag:'우리 낱말',key:'mc'+w},optsOf(n,b==='b'?3:4,2,1))}
+ if(kind==='cnt'){const n=w.length;return Object.assign({t:'choice',stem:`'${w}'은(는) 몇 글자일까요?`,big:`<span style="font-size:1.4em">${w}</span>`,say:w,why:`'${w}'은(는) ${n}글자예요.`,tag:'우리 낱말',key:'mc'+w},optsOf(n,YB(b)?3:4,2,1))}
  if(kind==='head'){if(w.length<2)return null;const f=w[0],wr=sample([...new Set(mw.join('').split('').concat(pad.join('').split('')))].filter(c=>c!==f),nopt);return C(`'${w}'의 첫 글자는?`,f,wr,{say:w,why:`'${w}'의 첫 글자는 '${f}'이에요.`,tag:'우리 낱말',key:'mg'+w})}
  if(w.length<2)return null;const l=w[w.length-1],wr=sample([...new Set(mw.join('').split('').concat(pad.join('').split('')))].filter(c=>c!==l),nopt);return C(`'${w}'의 마지막 글자는?`,l,wr,{say:w,why:`'${w}'의 마지막 글자는 '${l}'이에요.`,tag:'우리 낱말',key:'ml'+w})};
 {const f=GEN.k_mine;GEN.k_mine=function(){const q=f.apply(this,arguments);return q?fixDeep(q):q}}

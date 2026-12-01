@@ -7,7 +7,7 @@ const WHW=['What','Who','Where','When','Why','How'];
 Object.assign(GEN,{
 /* ---- 한글 ---- */
 k_odd(p,b){const cats=[...new Set(WORDS.map(w=>w[3]))].filter(c=>WORDS.filter(w=>w[3]===c).length>=4);const c=pick(cats),same=sample(WORDS.filter(w=>w[3]===c),3),odd=pick(WORDS.filter(w=>w[3]!==c)),o=shuffle([odd,...same]);
- return {t:'choice',stem:'종류가 다른 하나를 찾아요',opts:o.map(b==='b'?(x=>em(x[2])):wlab),ans:o.indexOf(odd),say:'',why:`나머지는 모두 ${c}이에요. '${odd[0]}'${jongOf(odd[0])?'은':'는'} ${odd[3]}이에요.`,tag:'분류',key:'odd'+odd[0]+c}},
+ return {t:'choice',stem:'종류가 다른 하나를 찾아요',opts:o.map(YB(b)?(x=>em(x[2])):wlab),ans:o.indexOf(odd),say:'',why:`나머지는 모두 ${c}이에요. '${odd[0]}'${jongOf(odd[0])?'은':'는'} ${odd[3]}이에요.`,tag:'분류',key:'odd'+odd[0]+c}},
 k_last(){const w=pick(WORDS.filter(x=>x[0].length>=2)),lc=w[0][w[0].length-1];const wr=sample(WORDS.filter(x=>x[0][x[0].length-1]!==lc),3),o=shuffle([w,...wr]);
  return {t:'choice',stem:`끝 글자가 '${lc}'인 낱말은?`,opts:o.map(wlab),ans:o.indexOf(w),say:'',why:`'${w[0]}' → 마지막 글자: ${lc}`,tag:'끝소리',key:'last'+w[0]}},
 k_syl_count(){const w=pick(WORDS),n=w[0].length;return Object.assign({t:'choice',stem:'이 낱말은 몇 글자일까요?',big:`${w[2]} <span style="font-size:.8em">${w[0]}</span>`,say:w[0],why:`'${w[0]}'${jongOf(w[0])?'은':'는'} ${n}글자예요.`,tag:'글자 수',key:'sc'+w[0]},optsOf(n,4,2,1))},
@@ -18,7 +18,7 @@ k_josa(p){const T=p.all?[['은','는'],['이','가'],['을','를'],['과','와']
  return C('□에 알맞은 말을 골라요',r,[wr],{big:F,bigcls:'t',cols:2,why:`'${n}'${has?'은':'는'} 받침이 ${has?'있어서':'없어서'} '${r}'${jongOf(r)?'이':'가'} 맞아요.`,tag:'조사',key:'js'+n+a})},
 k_vocab(p){const V=p&&p.lv===3?KVOC.slice(18):KVOC.slice(0,18),[w,m]=pick(V);if(rnd(2))return C(`'${w}'의 뜻은?`,m,sample(V.filter(x=>x[1]!==m).map(x=>x[1]),3),{cols:1,why:`${w}: ${m}`,tag:'낱말 뜻',key:'kv'+w});
  return C('뜻에 알맞은 낱말은?',w,sample(V.filter(x=>x[0]!==w).map(x=>x[0]),3),{big:m,bigcls:'t',cols:2,why:`${w}: ${m}`,tag:'낱말 뜻',key:'kw'+w})},
-k_animal_sound(p,b){const A=[['강아지','🐶','멍멍'],['고양이','🐱','야옹'],['오리','🦆','꽥꽥'],['닭','🐔','꼬꼬댁'],['소','🐮','음메'],['돼지','🐷','꿀꿀'],['병아리','🐥','삐악삐악'],['개구리','🐸','개굴개굴']];const a=pick(A);return C('누구의 소리일까요?',a[2],sample(A.filter(x=>x!==a).map(x=>x[2]),b==='b'?2:3),{big:em(a[1]),say:a[2],auto:1,cols:1,why:`${a[0]}은(는) '${a[2]}' 해요.`,tag:'동물소리',key:'as'+a[0]})},
+k_animal_sound(p,b){const A=[['강아지','🐶','멍멍'],['고양이','🐱','야옹'],['오리','🦆','꽥꽥'],['닭','🐔','꼬꼬댁'],['소','🐮','음메'],['돼지','🐷','꿀꿀'],['병아리','🐥','삐악삐악'],['개구리','🐸','개굴개굴']];const a=pick(A);return C('누구의 소리일까요?',a[2],sample(A.filter(x=>x!==a).map(x=>x[2]),YB(b)?2:3),{big:em(a[1]),say:a[2],auto:1,cols:1,why:`${a[0]}은(는) '${a[2]}' 해요.`,tag:'동물소리',key:'as'+a[0]})},
 k_mimic(){const [s,r]=pick(MIMIC);return C('□에 알맞은 흉내 내는 말은?',r,sample(MIMIC.filter(x=>x[1]!==r).map(x=>x[1]),3),{big:s,bigcls:'st',cols:2,say:s.replace('□',r),why:s.replace('□',r),tag:'흉내말',key:'mm'+r})},
 k_lit(p){const pas=pick(LIT_KO.filter(x=>x.lv===p.lv)),[q,r,w]=pick(pas.q);return C(q,r,w,{passage:pas.p,cols:1,say:'',why:`정답: ${r}`,tag:'문학 감상',key:'kl'+pas.p.slice(0,8)+q})},
 k_read(p){const pas=pick(READ_KO.filter(x=>x.lv===p.lv)),[q,r,w]=pick(pas.q);return C(q,r,w,{passage:pas.p,cols:1,say:'',why:`정답: ${r}`,tag:'글 읽기',key:'kr'+q})},

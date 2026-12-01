@@ -41,6 +41,7 @@ parent(){if(!PAROK)return pinView();
  <div class="card"><h3 style="margin-bottom:6px">최근 7일 학습 시간 (분)</h3><div class="chart">${days.map(d=>`<div><span>${Math.round(d[1])}</span><i style="height:${Math.round(d[1]/mx*80)}px"></i><span>${d[0]}</span></div>`).join('')}</div></div>
  <div class="card"><h3 style="margin-bottom:8px">과목별 정답률</h3>${['ko','ma','en'].map(s=>`<div class="rowkv"><span style="width:44px">${SUBJ[s].n}</span><div class="bar ${s==='ma'?'b':s==='en'?'g':''}" style="flex:1"><i style="width:${acc(s)}%"></i></div><span style="width:44px;text-align:right">${S.subj[s].q?acc(s)+'%':'-'}</span></div>`).join('')}</div>
  ${curCard()}
+ ${goalsCard()}
  ${adaptCard()}
  <div class="card"><h3 style="margin-bottom:8px">보충하면 좋은 유형</h3>${weak.length?weak.map(w=>`<div class="rowkv"><span>${w[0]}</span><span class="mut">정답률 ${w[1]}% (${w[2]}문제)</span></div>`).join(''):'<div class="mut">문제를 더 풀면 약한 유형을 알려 드려요.</div>'}</div>
  ${backupCard()}
@@ -83,12 +84,12 @@ band(d){SFX.tap();S.viewBand=d.b;save();go('path',{s:cur.s})},
 start(d){SFX.tap();startUnit(d.id)},
 closeModal(){closeModal()},
 say(){say(L.q.say,L.q.lang)},
-opt(d){const i=+d.i,q=L.q;if(L.fb)return;SFX.tap();L.selSub=i;if(L.u.b==='b'||L.u.b==='k'){answer(i===q.ans);return}L.sel=i;render()},
+opt(d){const i=+d.i,q=L.q;if(L.fb)return;SFX.tap();L.selSub=i;if(YB(L.u.b)||L.u.b==='k'){answer(i===q.ans);return}L.sel=i;render()},
 check(){if(L.fb)return;const q=L.q;if(q.t==='choice'){if(L.sel<0)return;answer(L.sel===q.ans)}else if(q.t==='order')answer(L.slots.map(i=>q.tiles[i]).join('|')===q.answer.join('|'));else if(q.t==='num'){const v=parseFloat(L.entry);answer(Math.abs(v-q.ans)<1e-6)}},
-tile(d){if(L.fb)return;SFX.tap();const i=+d.i;if(L.slots.includes(i))return;L.slots.push(i);render();if(L.slots.length===L.q.tiles.length&&L.u.b==='b')ACT.check()},
+tile(d){if(L.fb)return;SFX.tap();const i=+d.i;if(L.slots.includes(i))return;L.slots.push(i);render();if(L.slots.length===L.q.tiles.length&&YB(L.u.b))ACT.check()},
 untile(d){if(L.fb)return;SFX.tap();L.slots.splice(+d.i,1);render()},
 key(d){if(L.fb)return;const k=d.k;SFX.tap();if(k==='del')L.entry=L.entry.slice(0,-1);else if(k==='ok'){ACT.check();return}else if(L.entry.length<7){if(k==='.'&&L.entry.includes('.'))return;L.entry+=k}render()},
-mL(d){if(L.fb)return;const i=+d.i;if(L.mDone.includes(i))return;SFX.tap();L.mL=i;const q=L.q;say(q.pairs[i][0],'en-US');render()},
+mL(d){if(L.fb)return;const i=+d.i;if(L.mDone.includes(i))return;SFX.tap();L.mL=i;const q=L.q;if(!q.nosay)say(q.pairs[i][0],q.lang||'en-US');render()},
 mR(d){if(L.fb||L.mL<0)return;const i=+d.i;if(L.mDone.includes(i))return;if(i===L.mL){L.mDone.push(i);L.mL=-1;SFX.coin();render();if(L.mDone.length===L.q.pairs.length)setTimeout(()=>answer(L.mMiss===0),350)}else{L.mMiss++;L.mL=-1;SFX.no();document.querySelectorAll('.pairs .opt').forEach(b=>{if(b.dataset.act==='mR'&&+b.dataset.i===i){b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450)}});render()}},
 clr(){clearTrace();SFX.tap()},
 traceOk(){if(L.fb)return;const r=judgeTrace();if(!r){toast('먼저 따라 써 보세요 ✏️');return}if(r.cov>=.5&&r.spill<=.45){answer(true);return}L.tries++;if(L.tries>=2){L.q._tr=1;answer(true);return}toast(r.cov<.5?'조금 더 꼼꼼히 따라 써 볼까요?':'선 안쪽을 따라가 볼까요?');clearTrace();SFX.no()},

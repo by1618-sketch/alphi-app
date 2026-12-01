@@ -1,7 +1,7 @@
 // 의존성 없는 빌드: src/의 CSS·JS를 한 파일(dist/index.html)로 묶고 public/을 복사합니다.
 import {readFileSync,writeFileSync,mkdirSync,cpSync,rmSync,readdirSync} from 'node:fs';
 const ORDER_CSS=['01_style.css','01b_extra.css'];
-const ORDER_JS=['07_assets.js','07c_art.js','02_core.js','03_data.js','03b_data2.js','03z_units.js','04_gen.js','04b_gen2.js','05_lesson.js','05b_parent.js','06_app.js','08_motion.js','09_care.js'];
+const ORDER_JS=['07_assets.js','07c_art.js','02_core.js','03_data.js','03b_data2.js','03z_units.js','04_gen.js','04b_gen2.js','04c_play.js','05_lesson.js','05b_parent.js','06_app.js','08_motion.js','09_care.js','10_play.js'];
 const r=f=>readFileSync(new URL(`../src/${f}`,import.meta.url),'utf8');
 const missing=readdirSync(new URL('../src/',import.meta.url)).filter(f=>/\.(js|css)$/.test(f)&&![...ORDER_CSS,...ORDER_JS].includes(f));
 if(missing.length)console.warn('빌드 순서에 없는 파일:',missing.join(', '));
