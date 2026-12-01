@@ -101,6 +101,14 @@ VIEWS.home=function(){const st=lightStage(),nm=S.name,hr=new Date().getHours(),n
  <div class="card"><div class="row"><h3>이번 주</h3><div class="sp"></div><span class="mut">${effStreak()}일 연속</span></div><div style="height:8px"></div>${weekStrip()}${S.ticket?`<div class="mut" style="margin-top:8px">🎟️ 스트릭 보호권 ${S.ticket}장</div>`:''}</div>
  <div class="card"><div class="row"><span class="mut">Lv.${lvOf(S.xp)} → Lv.${lvOf(S.xp)+1}</span><div class="sp"></div><span class="mut">${S.xp}/${lvNeed(lvOf(S.xp))} XP</span></div><div class="bar b" style="margin-top:8px"><i style="width:${Math.min(100,Math.round((S.xp-lvNeed(lvOf(S.xp)-1))/(lvNeed(lvOf(S.xp))-lvNeed(lvOf(S.xp)-1))*100))}%"></i></div></div></details>`};
 
+/* 배우기 카드: 새 활동 유형의 풀이 예시 */
+{const _e=exampleHTML;exampleHTML=function(q){const wrap=(a,why)=>`<div class="lstem">${q.stem}</div><div class="lans"><span class="lk">이렇게</span><div class="lav">${a}</div></div>${why?`<div class="lwhy">💡 ${why}</div>`:''}`;
+ if(q.t==='sort')return wrap(q.bins.map((b,i)=>`<b>${b}</b>: ${q.items.filter(x=>x.b===i).map(x=>x.l).join(' ')}`).join('<br>'),'물건을 끌어다 알맞은 칸에 놓아요.');
+ if(q.t==='basket')return wrap(`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${Array.from({length:q.target},()=>emi(q.e)).join('')}</div>`,`물건을 눌러서 바구니로 옮겨요. ${q.why||''}`);
+ if(q.t==='find')return wrap(`${q.cells.filter(c=>c.t).slice(0,3).map(c=>c.l).join(' ')} …`,'같은 것을 모두 눌러서 찾아요. 틀리면 다시 찾아봐요.');
+ if(q.t==='look')return wrap(q.big,q.tip);
+ return _e(q)}}
+
 /* 새 활동을 영역별 대응표에도 추가 */
 AREAS.ko[0][1].push('k_look_word','k_look_sound','k_look_body');AREAS.ko[1][1].push('k_story_order','k_cause');AREAS.ko[3][1].push('k_find_jamo','k_sort_cat','k_match_pic');
 AREAS.ma[0][1].push('m_look_count','m_basket','m_match_num','m_find_num','m_find_obj','m_sort_num');AREAS.ma[1][1].push('m_sort_parity');
