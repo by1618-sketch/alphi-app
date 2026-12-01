@@ -143,27 +143,45 @@ Object.assign(ACT,{dayBye(){closeModal();toast('알파이도 쉬러 갈게요 �
  const _r=render;render=function(){roll();_r()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.day.k!==dkey()&&cur.v==='home')render()})}
 
-/* ===== 우리 아이 낱말: 부모가 가족·동네·친구 이름을 넣으면 그걸로 문제가 만들어진다 ===== */
-const MINE_MAX=12,MINE_MIN=3,mineWords=()=>((S.mine&&S.mine.words)||[]).filter(w=>/^[가-힣]{1,5}$/.test(w));
+/* ===== 우리 아이 세상: 부모가 가족·반려동물·동네의 이름(과 사진)을 넣으면 그걸로 문제가 만들어진다. 사진은 이 폰 안에만 저장 ===== */
+const MINE_MAX=12,MINE_MIN=3,MINE_TYPES=['사람','동물','장소','물건'];
+const mineItems=()=>{const m=S.mine||{},it=(m.items||[]).filter(x=>x&&/^[가-힣]{1,5}$/.test(x.n)),names=new Set(it.map(x=>x.n));return [...it,...(m.words||[]).filter(w=>/^[가-힣]{1,5}$/.test(w)&&!names.has(w)).map(n=>({n}))]};
+const mineWords=()=>mineItems().map(x=>x.n);
 const mineHas=()=>mineWords().length>=MINE_MIN;
-GEN.k_mine=function(p,b){const mw=mineWords(),pad=sample(WORDS.map(x=>x[0]).filter(x=>!mw.includes(x)),6),pickOthers=(w,n,f)=>{const o=[...new Set([...sample(mw.filter(x=>x!==w&&f(x)),n),...pad.filter(f)])].filter(x=>x!==w);return o.slice(0,n)};
- const w=pick(mw),kind=pick(YB(b)?['first','hear','cnt']:['first','hear','cnt','head','last']),nopt=YB(b)?2:3;
+const minePhoto=n=>{const x=mineItems().find(i=>i.n===n);return (x&&x.p)||''};
+const phTag=n=>`<i class="mph" data-n="${n}"></i>`;
+function fillPhotos(){document.querySelectorAll('.mph').forEach(el=>{const p=minePhoto(el.dataset.n);if(p)el.style.backgroundImage=`url(${p})`})}
+{const _r=render;render=function(){_r();fillPhotos()}}
+GEN.k_mine=function(p,b){const its=mineItems(),mw=its.map(x=>x.n),pad=sample(WORDS.map(x=>x[0]).filter(x=>!mw.includes(x)),6),pickOthers=(w,n,f)=>{const o=[...new Set([...sample(mw.filter(x=>x!==w&&f(x)),n),...pad.filter(f)])].filter(x=>x!==w);return o.slice(0,n)};
+ const it=pick(its),w=it.n,nopt=YB(b)?2:3,photos=its.filter(x=>x.p),kinds=YB(b)?['first','hear','cnt']:['first','hear','cnt','head','last'];
+ if(it.p){kinds.push('photo','photo','photo');if(photos.length>=2)kinds.push('who','who')}
+ const types=[...new Set(its.filter(x=>x.t).map(x=>x.t))].filter(t=>its.filter(x=>x.t===t).length>=2);if(types.length>=2)kinds.push('sort');
+ const kind=pick(kinds);
+ if(kind==='sort'){const ts=sample(types,2),items=[];ts.forEach((t,bi)=>sample(its.filter(x=>x.t===t),3).forEach(x=>items.push({l:x.p?`${phTag(x.n)}<div style="font-size:15px;margin-top:4px">${x.n}</div>`:`<span style="font-size:30px">${x.n}</span>`,b:bi})));
+  return sortQ('알맞은 곳으로 끌어다 놓아요',ts,items,{why:`${ts[0]}과(와) ${ts[1]}(으)로 나눴어요.`,key:'msort'+ts.join()+items.map(x=>x.l.length),tag:'우리 세상'})}
+ if(kind==='photo'){const wr=pickOthers(w,nopt,()=>true);return C('이 사진은 누구(무엇)일까요?',w,wr,{big:phTag(w),say:'',why:`'${w}'이에요!`,tag:'우리 세상',key:'mp'+w})}
+ if(kind==='who'){const wr=sample(photos.filter(x=>x.n!==w),Math.min(nopt,photos.length-1)).map(x=>phTag(x.n));return C(`'${w}'은(는) 어느 사진일까요?`,phTag(w),wr,{say:w,auto:1,why:`'${w}'이에요!`,tag:'우리 세상',key:'mw'+w})}
  if(kind==='first'){const ini=choOf(w[0]);const wr=pickOthers(w,nopt,x=>choOf(x[0])!==ini);if(wr.length<nopt)return null;return C(`'${ini}' 소리로 시작하는 낱말은?`,w,wr,{say:ini==='ㅇ'?'':w,why:`'${w}'은(는) '${ini}'으로 시작해요.`,tag:'우리 낱말',key:'mf'+w})}
  if(kind==='hear'){const wr=pickOthers(w,nopt,()=>true);return C('잘 듣고 알맞은 낱말을 찾아요',w,wr,{say:w,auto:1,why:`'${w}'이에요.`,tag:'우리 낱말',key:'mh'+w})}
  if(kind==='cnt'){const n=w.length;return Object.assign({t:'choice',stem:`'${w}'은(는) 몇 글자일까요?`,big:`<span style="font-size:1.4em">${w}</span>`,say:w,why:`'${w}'은(는) ${n}글자예요.`,tag:'우리 낱말',key:'mc'+w},optsOf(n,YB(b)?3:4,2,1))}
  if(kind==='head'){if(w.length<2)return null;const f=w[0],wr=sample([...new Set(mw.join('').split('').concat(pad.join('').split('')))].filter(c=>c!==f),nopt);return C(`'${w}'의 첫 글자는?`,f,wr,{say:w,why:`'${w}'의 첫 글자는 '${f}'이에요.`,tag:'우리 낱말',key:'mg'+w})}
  if(w.length<2)return null;const l=w[w.length-1],wr=sample([...new Set(mw.join('').split('').concat(pad.join('').split('')))].filter(c=>c!==l),nopt);return C(`'${w}'의 마지막 글자는?`,l,wr,{say:w,why:`'${w}'의 마지막 글자는 '${l}'이에요.`,tag:'우리 낱말',key:'ml'+w})};
 {const f=GEN.k_mine;GEN.k_mine=function(){const q=f.apply(this,arguments);return q?fixDeep(q):q}}
-function startMine(){if(!mineHas()){toast(`부모 화면에서 낱말을 ${MINE_MIN}개 이상 넣어 주세요`);return}
- const b=S.viewBand||S.band||'k',u={id:'mine',t:'우리 집 낱말',s:'ko',b,gen:'k_mine',n:8,ic:'👪',review:true};L=mkLesson(u,makeLesson(u));L.limited=false;setQ();go('lesson')}
-function mineCard(){const ws=mineWords();return `<div class="card"><h3 style="margin-bottom:6px">우리 아이 낱말 👪</h3><div class="mut" style="line-height:1.5;margin-bottom:10px">가족·동네·친구·좋아하는 것 이름을 넣어 주세요(한글 1~5글자, ${MINE_MIN}개 이상). 아이가 자기 이름으로 글자 공부를 해요. 입력한 낱말은 이 폰에만 저장돼요.</div>
- <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${ws.map(w=>`<button class="btn sm gh" data-act="mineDel" data-w="${w}" aria-label="${w} 지우기">${w} ✕</button>`).join('')||'<span class="mut">아직 없어요</span>'}</div>
- ${ws.length<MINE_MAX?`<div style="display:flex;gap:8px"><input class="inp" id="mineIn" maxlength="5" placeholder="예: 서준" style="font-size:18px;padding:10px"><button class="btn sm" data-act="mineAdd" style="flex:none">추가</button></div>`:`<div class="mut">최대 ${MINE_MAX}개예요</div>`}
- ${mineHas()?`<button class="btn sm ok" data-act="mineGo" style="margin-top:10px;width:100%">지금 해 보기</button>`:''}</div>`}
-Object.assign(ACT,{mineAdd(){const el=$('#mineIn'),w=((el&&el.value)||'').trim();if(!/^[가-힣]{1,5}$/.test(w)){toast('한글 1~5글자로 넣어 주세요');return}S.mine=S.mine||{words:[]};if(S.mine.words.includes(w)){toast('이미 있는 낱말이에요');return}if(S.mine.words.length>=MINE_MAX)return;S.mine.words.push(w);save();SFX.tap();render()},
- mineDel(d){S.mine=S.mine||{words:[]};S.mine.words=S.mine.words.filter(x=>x!==d.w);save();render()},mineGo(){startMine()}});
+function startMine(){if(!mineHas()){toast(`부모 화면에서 이름을 ${MINE_MIN}개 이상 넣어 주세요`);return}
+ const b=S.viewBand||S.band||'k',u={id:'mine',t:'우리 아이 세상',s:'ko',b,gen:'k_mine',n:8,ic:'👪',review:true};L=mkLesson(u,makeLesson(u));L.limited=false;setQ();go('lesson')}
+function mineCard(){const its=mineItems();return `<div class="card"><h3 style="margin-bottom:6px">우리 아이 세상 👪</h3><div class="mut" style="line-height:1.5;margin-bottom:10px">가족·반려동물·동네·좋아하는 것의 이름을 넣고 사진도 고를 수 있어요(이름은 한글 1~5글자, ${MINE_MIN}개 이상). 아이가 사진을 보고 이름을 찾고, 자기 세상의 이름으로 글자 공부를 해요. 이름과 사진은 <b>이 폰에만</b> 저장되고 밖으로 나가지 않아요.</div>
+ <div class="minelist">${its.map(x=>`<div class="mchip">${x.p?`<i class="mph s" style="background-image:url(${x.p})"></i>`:'<i class="mph s e">✏️</i>'}<span>${x.n}${x.t?`<small>${x.t}</small>`:''}</span><button data-act="mineDel" data-w="${x.n}" aria-label="${x.n} 지우기">✕</button></div>`).join('')||'<span class="mut">아직 없어요</span>'}</div>
+ ${its.length<MINE_MAX?`<div class="mform"><div style="display:flex;gap:8px"><input class="inp" id="mineIn" maxlength="5" placeholder="예: 서준" style="font-size:18px;padding:10px"><select class="inp" id="mineTy" style="width:92px;font-size:16px;padding:10px"><option value="">종류</option>${MINE_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+ <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><label class="btn sm gh" style="margin:0;cursor:pointer;width:auto">📷 사진 고르기<input type="file" id="minePh" accept="image/*" hidden></label><i class="mph s prev" id="minePrev"></i><div class="sp"></div><button class="btn sm" data-act="mineAdd" style="flex:none">추가</button></div></div>`:`<div class="mut">최대 ${MINE_MAX}개예요</div>`}
+ ${mineHas()?`<button class="btn sm ok" data-act="mineGo" style="margin-top:12px;width:100%">지금 해 보기</button>`:''}</div>`}
+document.addEventListener('change',e=>{if(!e.target||e.target.id!=='minePh')return;const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{const c=document.createElement('canvas'),N=200,sz=Math.min(img.width,img.height);c.width=c.height=N;c.getContext('2d').drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,N,N);window.__minePh=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);const pv=$('#minePrev');if(pv){pv.style.backgroundImage=`url(${window.__minePh})`;pv.classList.add('on')}};
+ img.onerror=()=>toast('사진을 열 수 없어요');img.src=url});
+Object.assign(ACT,{mineAdd(){const el=$('#mineIn'),w=((el&&el.value)||'').trim(),ty=($('#mineTy')||{}).value||'';if(!/^[가-힣]{1,5}$/.test(w)){toast('이름은 한글 1~5글자로 넣어 주세요');return}S.mine=S.mine||{words:[]};S.mine.items=S.mine.items||[];if(mineWords().includes(w)){toast('이미 있는 이름이에요');return}if(mineWords().length>=MINE_MAX)return;
+  const o={n:w};if(ty)o.t=ty;if(window.__minePh)o.p=window.__minePh;window.__minePh=null;S.mine.items.push(o);save();SFX.tap();render()},
+ mineDel(d){S.mine=S.mine||{words:[]};S.mine.words=(S.mine.words||[]).filter(x=>x!==d.w);S.mine.items=(S.mine.items||[]).filter(x=>x.n!==d.w);save();render()},mineGo(){startMine()}});
 {const _p=VIEWS.parent;VIEWS.parent=function(){const h=_p.apply(this,arguments);if(!PAROK)return h;const m='<div class="card"><h3 style="margin-bottom:8px">보충하면 좋은 유형</h3>';return h.includes(m)?h.replace(m,mineCard()+m):h}}
-{const _h=VIEWS.home;VIEWS.home=function(){const h=_h.apply(this,arguments);if(!mineHas())return h;const card=`<button class="card skybtn" data-act="mineGo" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px"><span style="font-size:34px">👪</span><span style="flex:1"><b style="font-weight:400;font-size:18px;display:block">우리 집 낱말</b><span class="mut">우리 가족 이름으로 놀아요</span></span><span class="mut">›</span></button>`;return h.replace('<button class="card skybtn"',card+'<button class="card skybtn"')}}
+{const _h=VIEWS.home;VIEWS.home=function(){const h=_h.apply(this,arguments);if(!mineHas())return h;const card=`<button class="card skybtn" data-act="mineGo" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px"><span style="font-size:34px">👪</span><span style="flex:1"><b style="font-weight:400;font-size:18px;display:block">우리 아이 세상</b><span class="mut">우리 가족과 동네로 놀아요</span></span><span class="mut">›</span></button>`;return h.replace('<button class="card skybtn"',card+'<button class="card skybtn"')}}
 
 /* ===== 성취감: 지난번에 틀렸던 문제를 해냈을 때, 별이 밝아졌을 때 눈에 띄게 축하한다 ===== */
 {const _a=answer;answer=function(ok){if(L.fb)return;const q=L.q,t=(q&&q.tag)||'기타',b=starLevel(t),retry=!!(ok&&q&&(q._r||q._srs));_a(ok);
