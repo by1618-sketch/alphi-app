@@ -54,20 +54,52 @@ function goalsCard(){const b=S.band||'k',st=goalStrong(),wk=goalWeak(b),seen=GOA
 /* ---------- 성장 공간 ---------- */
 const GSTAGES=[
  [0,'씨앗','🌰',[170,222,30]],[2,'새싹','🌱',[118,212,34]],[6,'꽃밭','🌷',[236,214,30]],[12,'큰 나무','🌳',[58,196,64]],[20,'오두막','🏡',[170,178,58]],
- [32,'마을','🏘️',[276,176,52]],[46,'열기구 하늘','🎈',[104,70,40]],[64,'우주 정거장','🚀',[272,56,46]]];
+ [32,'마을','🏘️',[276,176,52]],[46,'열기구 하늘','🎈',[104,70,40]],[64,'우주 탐험','🚀',[272,56,46]]];
 const growPts=()=>totalStars()+3*goalStrong().length;
 const growStage=()=>{const p=growPts();let k=0;GSTAGES.forEach((s,i)=>{if(p>=s[0])k=i});return k};
-function growScene(k){const night=k>=7,dusk=k===6;const sky=night?['#1B1F4E','#3A3F8F']:dusk?['#FFD9A8','#BFE3FF']:['#BFE3FF','#E8F7FF'];
- const items=GSTAGES.map((s,i)=>{const on=i<=k,[x,y,sz]=s[3];return `<text x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" style="opacity:${on?1:.18};filter:${on?'none':'grayscale(1)'}">${s[2]}</text>`}).join('');
- const stars=night?Array.from({length:14},(_,i)=>`<circle cx="${(i*53+20)%330}" cy="${(i*37)%110+8}" r="1.6" fill="#fff"/>`).join(''):'';
- return `<svg viewBox="0 0 340 250" style="width:100%;display:block;border-radius:22px" role="img" aria-label="성장 공간: ${GSTAGES[k][1]}"><defs><linearGradient id="gsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="340" height="250" fill="url(#gsk)"/>${stars}<ellipse cx="170" cy="250" rx="260" ry="52" fill="${night?'#2F3B6B':'#8FD8A0'}"/><ellipse cx="170" cy="258" rx="260" ry="40" fill="${night?'#27315C':'#6CC784'}"/>${items}</svg>`}
+const OL='stroke="#23264F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+const GART=[
+ /*0 씨앗*/ ()=>`<g><ellipse cx="170" cy="214" rx="26" ry="9" fill="#9A6B43" ${OL}/><ellipse cx="170" cy="204" rx="11" ry="14" fill="#C98A4B" ${OL}/><path d="M166 198q3-6 6-2" fill="none" stroke="#FFE2B8" stroke-width="3" stroke-linecap="round"/></g>`,
+ /*1 새싹*/ ()=>`<g><path d="M170 214V190" fill="none" ${OL}/><path d="M170 194q-22-2-24-20 20-2 24 20z" fill="#5DD28A" ${OL}/><path d="M170 190q22-2 24-20-20-2-24 20z" fill="#3DCB8B" ${OL}/></g>`,
+ /*2 꽃밭*/ ()=>[[204,206,'#FF8FC0'],[228,212,'#FFD23F'],[252,205,'#FF6B6B']].map(([x,y,c])=>`<g><path d="M${x} ${y+10}V${y-8}" fill="none" ${OL}/><path d="M${x} ${y+2}q10-8 14-2" fill="#5DD28A" ${OL}/><g fill="${c}" ${OL}>${[0,72,144,216,288].map(a=>`<circle cx="${x+9*Math.cos(a*Math.PI/180)}" cy="${y-10+9*Math.sin(a*Math.PI/180)}" r="6"/>`).join('')}</g><circle cx="${x}" cy="${y-10}" r="5" fill="#FFF3A6" ${OL}/></g>`).join(''),
+ /*3 큰 나무*/ ()=>`<g><path d="M308 214l-4-62h18l-4 62z" fill="#A0693F" ${OL}/><circle cx="292" cy="140" r="26" fill="#43C581" ${OL}/><circle cx="330" cy="138" r="24" fill="#3DCB8B" ${OL}/><circle cx="312" cy="112" r="28" fill="#5DD28A" ${OL}/><circle cx="304" cy="106" r="3" fill="#FF6B6B" ${OL}/><circle cx="326" cy="128" r="3" fill="#FF6B6B" ${OL}/></g>`,
+ /*4 오두막*/ ()=>`<g><rect x="196" y="140" width="62" height="48" rx="4" fill="#FFF3D6" ${OL}/><path d="M188 142L227 108L266 142z" fill="#FF6B6B" ${OL}/><rect x="216" y="160" width="20" height="28" rx="3" fill="#8A5A3C" ${OL}/><rect x="203" y="150" width="11" height="11" rx="2" fill="#8EC9FF" ${OL}/><rect x="241" y="150" width="11" height="11" rx="2" fill="#8EC9FF" ${OL}/><rect x="240" y="110" width="9" height="18" fill="#C98A4B" ${OL}/></g>`,
+ /*5 마을*/ ()=>`<g><rect x="14" y="160" width="36" height="30" rx="3" fill="#E1D4FF" ${OL}/><path d="M9 162L32 140L55 162z" fill="#7B58F2" ${OL}/><rect x="26" y="172" width="12" height="18" rx="2" fill="#8A5A3C" ${OL}/><rect x="56" y="168" width="30" height="24" rx="3" fill="#FFE0A8" ${OL}/><path d="M52 170L71 152L90 170z" fill="#3D8BFF" ${OL}/><rect x="66" y="178" width="10" height="14" rx="2" fill="#8A5A3C" ${OL}/><path d="M100 216q30-12 80-10" fill="none" stroke="#F5D58A" stroke-width="9" ${OL}/></g>`,
+ /*6 열기구*/ ()=>`<g><path d="M130 84q-34-6-34-40a34 34 0 0 1 68 0q0 34-34 40z" fill="#FF6B6B" ${OL}/><path d="M130 84q-12-16-12-40a12 34 0 0 1 24 0q0 24-12 40z" fill="#FFD23F" ${OL}/><path d="M118 86l-4 12M142 86l4 12" fill="none" ${OL}/><rect x="114" y="98" width="32" height="18" rx="4" fill="#C98A4B" ${OL}/></g>`,
+ /*7 우주*/ ()=>`<g><g transform="rotate(35 292 66)"><path d="M292 22q20 22 14 62h-28q-6-40 14-62z" fill="#fff" ${OL}/><path d="M278 84l-16 14 16-2zM306 84l16 14-16-2z" fill="#FF6B6B" ${OL}/><circle cx="292" cy="54" r="8" fill="#8EC9FF" ${OL}/><path d="M292 22q8 10 11 22h-22q3-12 11-22z" fill="#FF6B6B" ${OL}/><path d="M284 90q8 22 8 22t8-22z" fill="#FFD23F" ${OL}/></g><circle cx="52" cy="52" r="22" fill="#A58BFF" ${OL}/><ellipse cx="52" cy="52" rx="38" ry="9" fill="none" stroke="#23264F" stroke-width="3.5" transform="rotate(-18 52 52)"/></g>`];
+function growScene(k){const night=k>=7,warm=k===6;
+ const sky=night?['#232B6B','#6068BD']:warm?['#FFC9A0','#BFE3FF']:['#8EC9FF','#EAF6FF'];
+ const stars=night?[[30,24],[80,92],[120,30],[170,70],[215,28],[250,100],[330,50],[345,110],[190,120],[60,130]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.8:2.6}" fill="#fff" opacity=".9"/>`).join(''):'';
+ const sun=night?'':`<circle cx="318" cy="38" r="16" fill="#FFE27A" ${OL}/>`;
+ const cloud=night?'':`<g fill="#fff" ${OL}><path d="M40 56q2-14 18-12 6-10 18-4 14 0 14 12-2 8-16 6-8 4-18 0-12 2-16-2z"/></g>`;
+ const els=GART.map((f,i)=>{const on=i<=k;
+  if(i===0&&k>=1)return '';if(i===1&&k>=2)return `<g>${f()}</g>`;
+  return on?`<g>${f()}</g>`:`<g opacity=".22" style="filter:grayscale(1)">${f()}</g>`}).join('');
+ const pet=mascot(S.pet,{mood:k>=3?'joy':'happy',stage:stageOf(),hat:S.hat,bob:true,at:'x="48" y="150" width="96" height="104"'});
+ return `<svg viewBox="0 0 360 250" style="width:100%;display:block;border-radius:22px" role="img" aria-label="성장 공간: ${GSTAGES[k][1]}"><defs><linearGradient id="gsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><linearGradient id="ggr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#5A7AD6':'#8FE6A8'}"/><stop offset="1" stop-color="${night?'#3C57B0':'#4FC27E'}"/></linearGradient></defs><rect width="360" height="250" fill="url(#gsk)"/>${stars}${sun}${cloud}<path d="M-10 214Q90 168 180 176Q280 168 370 208V260H-10Z" fill="url(#ggr)" ${OL}/>${els}${pet}</svg>`}
 VIEWS.grow=function(){const k=growStage(),p=growPts(),nx=GSTAGES[k+1];
  return `${HUD()}<h2 style="margin:4px 4px 8px">내 성장 공간 🌱</h2><div class="card" style="padding:10px">${growScene(k)}<div class="row" style="margin-top:10px"><h3 style="margin:0">${GSTAGES[k][2]} ${GSTAGES[k][1]}</h3><div class="sp"></div><span class="chip">${p}점</span></div>
  <div class="mut" style="margin-top:6px;line-height:1.5">${nx?`다음 모습 '${nx[1]}'까지 ${nx[0]-p}점 남았어요.`:'우주까지 왔어요! 이제 알파이가 마음껏 탐험해요.'}</div></div>
  <div class="card"><h3 style="margin-bottom:6px">공간은 이렇게 자라요</h3><p class="mut" style="line-height:1.55;margin:0">단원에서 별을 얻으면 1점, 같은 학습 목표를 여러 방법으로 풀어 익히면 목표 하나에 3점이 쌓여요. 그냥 많이 누른다고 자라지 않고, 실제로 배운 만큼 자라요. 오늘 정한 만큼만 하면 충분해요.</p></div>
  <div class="card"><h3 style="margin-bottom:8px">성장 단계</h3>${GSTAGES.map((s,i)=>`<div class="quest ${i<=k?'done':''}"><div class="qi">${i<=k?s[2]:'🔒'}</div><div style="flex:1">${s[1]}</div><span class="mut">${s[0]}점</span></div>`).join('')}</div>`};
 function growCard(){const k=growStage();return `<button class="card growbtn" data-act="growOpen" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px"><span style="font-size:34px">${GSTAGES[k][2]}</span><span style="flex:1"><b style="font-weight:400;font-size:18px">성장 공간 · ${GSTAGES[k][1]}</b><br><span class="mut">배운 만큼 자라는 나의 공간 보기</span></span><span style="font-size:22px">›</span></button>`}
-{const _h=VIEWS.home;VIEWS.home=function(){return _h().replace('<div class="subs">',recCard()+growCard()+'<div class="subs">')}}
+VIEWS.home=function(){const st=lightStage(),nm=S.name,hr=new Date().getHours(),night=hr>=21||hr<6,done=S.day.lessons>0;
+ const it=planItems(),nx=it.find(x=>!x.done),dn=it.filter(x=>x.done).length,all=!nx;
+ const msg=night&&!done?`음냐… 졸려. ${josa(nm,'아','야')}, 짧게 하나만 하고 잘까?`:effStreak()>=3&&!done?`${effStreak()}일 연속이야! 오늘도 이어 가자!`:done?`${josa(nm,'아','야')}, 오늘도 해냈구나!`:`${josa(nm,'아','야')}, 같이 조각 모으러 갈까?`;
+ const q=[S.day.lessons>=2,S.day.ok>=15,S.day.rev>=1],qall=q.every(Boolean),u=freeUnit(S.lastSubj,curBand())||['ko','ma','en'].map(x=>freeUnit(x,curBand())).find(Boolean);
+ const cta=nx?(nx.rev?`<button class="btn yl cta" data-act="review"><span class="ci">🔁</span><span class="ct"><b>틀린 문제 다시 보기</b><small>${nx.due}문제 · 약 3분</small></span></button>`
+  :`<button class="btn yl cta" data-act="start" data-id="${nx.id}"><span class="ci">${emi(nx.u.ic)}</span><span class="ct"><b>${nx.u.t}</b><small>${SUBJ[nx.u.s].n} · 약 ${nx.u.boss?6:4}분</small></span></button>`)
+  :`<div class="card" style="text-align:center"><div style="font-size:40px">🌙</div><h3 style="margin:4px 0">오늘 학습을 모두 끝냈어요!</h3><div class="mut">내일 새 계획이 열려요. 더 하고 싶으면 아래에서 골라요.</div>${u?`<div style="height:10px"></div><button class="btn ok sm" style="width:100%" data-act="start" data-id="${u.id}">${emi(u.ic)} 이어서 · ${u.t}</button>`:''}</div>`;
+ const sc=['ko','ma','en'].map(s=>{const l=unitList(s,curBand()),d=l.filter(x=>starsOf(x.id)>=1).length;return `<button class="sub s-${s}" data-act="goPath" data-s="${s}"><b>${SUBJ[s].e}</b><span>${SUBJ[s].n}</span><small>${d}/${l.length}</small></button>`}).join('');
+ const quests=[['레슨 2개 하기','📚',q[0],`${Math.min(2,S.day.lessons)}/2`],['정답 15개 맞히기','🎯',q[1],`${Math.min(15,S.day.ok)}/15`],['복습 1번 하기','🔁',q[2],`${Math.min(1,S.day.rev)}/1`]];
+ return `${HUD()}<div class="scene">${scene(st,{pet:S.pet,hat:S.hat,stage:stageOf(),mood:night&&!done?'sleepy':done?'love':'wave',pose:'wave',friend:S.own.pets.find(p=>p!==S.pet)})}<div class="hello">${msg}</div></div><div style="height:14px"></div>
+ <div class="todayrow"><b>오늘의 학습</b><span class="dots3">${it.map(x=>`<i class="${x.done?'on':''}"></i>`).join('')}</span><span class="mut">${dn}/${it.length}</span></div>${cta}
+ ${recCard()}<div class="subs">${sc}</div>${growCard()}
+ ${qall&&!S.day.box?`<button class="btn ok sm" style="width:100%;margin-bottom:14px" data-act="box">🎁 오늘의 상자 열기</button>`:''}
+ <details class="more"><summary>더 보기 · 오늘 할 일 전체, 퀘스트, 이번 주</summary>${planCard()}
+ <div class="card"><div class="row"><h3>오늘의 퀘스트</h3><div class="sp"></div><span class="chip">${q.filter(Boolean).length}/3</span></div><div style="height:6px"></div>${quests.map(x=>`<div class="quest ${x[2]?'done':''}"><div class="qi">${x[2]?'✅':x[1]}</div><div style="flex:1">${x[0]}</div><span class="mut">${x[3]}</span></div>`).join('')}</div>
+ <div class="card"><div class="row"><h3>이번 주</h3><div class="sp"></div><span class="mut">${effStreak()}일 연속</span></div><div style="height:8px"></div>${weekStrip()}${S.ticket?`<div class="mut" style="margin-top:8px">🎟️ 스트릭 보호권 ${S.ticket}장</div>`:''}</div>
+ <div class="card"><div class="row"><span class="mut">Lv.${lvOf(S.xp)} → Lv.${lvOf(S.xp)+1}</span><div class="sp"></div><span class="mut">${S.xp}/${lvNeed(lvOf(S.xp))} XP</span></div><div class="bar b" style="margin-top:8px"><i style="width:${Math.min(100,Math.round((S.xp-lvNeed(lvOf(S.xp)-1))/(lvNeed(lvOf(S.xp))-lvNeed(lvOf(S.xp)-1))*100))}%"></i></div></div></details>`};
 
 /* 새 활동을 영역별 대응표에도 추가 */
 AREAS.ko[0][1].push('k_look_word','k_look_sound','k_look_body');AREAS.ko[1][1].push('k_story_order','k_cause');AREAS.ko[3][1].push('k_find_jamo','k_sort_cat','k_match_pic');
