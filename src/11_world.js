@@ -10,6 +10,7 @@ const ICO={
 ['home','map','loop','face','shield'].forEach((k,i)=>{TABS[i][1]=ICO[k]});
 /* 과목별 세계 일러스트 (배너) */
 const FLOATS={ko:['ㄱ','ㅏ','ㅂ','ㅎ','ㅗ','ㅁ','ㅅ'],ma:['1','2','+','7','π','5','−'],en:['A','b','C','d','E','g','F']};
+const LORE={ko:'🌲 글자 요정들이 숲에 조각을 숨겼대요',ma:'🌊 숫자 물고기들이 파도 속에 숨었어요',en:'⛰️ 영어 별똥별이 언덕에 떨어졌어요'};
 function regionArt(s){const W=360,H=168,fl=FLOATS[s].map((g,i)=>`<text class="fl f${i%4}" x="${22+i*52}" y="${44+(i*29)%70}" font-size="${20+(i*7)%12}">${g}</text>`).join('');
  const sc={
  ko:`<defs><linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD6C4"/><stop offset="1" stop-color="#FFF3E8"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#rk)"/><circle cx="296" cy="44" r="26" fill="#FFE9B0" opacity=".95"/>
@@ -37,7 +38,7 @@ VIEWS.path=function(){const s=cur.s||S.lastSubj,b=curBand(),R=REGION[s],list=uni
   <div class="nt2">${u.t}</div>${stz?`<div class="st2">${[1,2,3].map(k=>`<i class="${k<=stz?'on':''}">${ICO.star}</i>`).join('')}</div>`:''}</div>`}).join('');
  return `${HUD()}<div class="seg">${['ko','ma','en'].map(x=>`<button class="s-${x} ${x===s?'on':''}" data-act="goPath" data-s="${x}">${SUBJ[x].n}</button>`).join('')}</div>
  <div class="bands">${BANDS.map(x=>`<button class="${x.id===b?'on':''}" data-act="band" data-b="${x.id}">${x.e} ${x.n}</button>`).join('')}</div>
- <div class="region2 ${cs}">${regionArt(s)}<div class="rtxt"><small>${bandOf(b).n} · ${bandOf(b).d}</small><b>${R.t}</b><span>${R.d}</span></div></div>
+ <div class="region2 ${cs}">${regionArt(s)}<div class="rtxt"><small>${bandOf(b).n} · ${bandOf(b).d}</small><b>${R.t}</b><span>${R.d}</span><em class="lore">${LORE[s]||''}</em></div></div>
  ${list.some(u=>starsOf(u.id)<1)?`<button class="btn gh sm jumpb" data-act="jump" data-s="${s}" data-b="${b}">🚀 이미 알아요! 점프 테스트로 건너뛰기</button>`:''}
  <div class="pathw2 ${cs}" style="height:${H}px"><svg class="trail" viewBox="0 0 360 ${H}" preserveAspectRatio="none" aria-hidden="true">${decor}${segs}</svg>${nodes}</div>`};
 /* 학습 화면 분위기: 과목마다 배경 색 */
