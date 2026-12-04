@@ -53,7 +53,7 @@ function goalsCard(){const b=S.band||'k',st=goalStrong(),wk=goalWeak(b),seen=GOA
  <div class="mut" style="font-size:12px;margin-top:8px">기록된 목표 ${seen.length}/${GOALS.length}개</div></div>`}
 /* ---------- 성장 공간 ---------- */
 const GSTAGES=[
- [0,'씨앗','🌰',[170,222,30]],[2,'새싹','🌱',[118,212,34]],[6,'꽃밭','🌷',[236,214,30]],[12,'큰 나무','🌳',[58,196,64]],[20,'오두막','🏡',[170,178,58]],
+ [0,'씨앗',SEED_ICO,[170,222,30]],[2,'새싹','🌱',[118,212,34]],[6,'꽃밭','🌷',[236,214,30]],[12,'큰 나무','🌳',[58,196,64]],[20,'오두막','🏡',[170,178,58]],
  [32,'마을','🏘️',[276,176,52]],[46,'열기구 하늘','🎈',[104,70,40]],[64,'우주 탐험','🚀',[272,56,46]]];
 const growPts=()=>totalStars()+3*goalStrong().length;
 const growStage=()=>{const p=growPts();let k=0;GSTAGES.forEach((s,i)=>{if(p>=s[0])k=i});return k};

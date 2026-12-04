@@ -68,7 +68,10 @@ function answer(ok){if(L.fb)return;const q=L.q;L.fb={ok};
  const head=ok?(L.combo>=5?`${L.combo}연속! 불빛이 활활!`:L.combo>=3?`${L.combo}연속 정답!`:pick(PRAISE)):pick(OOPS);
  let why=q.why||'';if(!ok&&q.t==='choice'&&!/^정답/.test(why))why=`정답: ${q.opts[q.ans].replace(/<[^>]+>/g,' ').trim()||''}${why?'<br>'+why:''}`;if(!ok&&q.t==='order')why=`정답: ${q.answer.join(q.joiner||'')}`;if(!ok&&q.t==='num')why=`정답: ${q.ans}${q.why?'<br>'+q.why:''}`;
  f.innerHTML=`<div class="row" style="gap:12px;align-items:flex-start"><div style="width:62px;flex:none">${mascot(S.pet,{mood,hat:S.hat,size:62})}</div><div style="flex:1"><h3>${head}${ok&&L.combo>=3?'<span class="combo">🔥 '+L.combo+'</span>':''}</h3><p>${why}</p></div></div><button class="btn ${ok?'ok':'no'}" data-act="next">${dead?'어떡하죠…':'계속하기'}</button>`;
- $('#app').appendChild(f);save()}
+ $('#app').appendChild(f);save();
+ /* 틀렸을 때 정답 보기가 아래 창에 가려지면 보이는 곳까지 올려요 */
+ if(!ok)requestAnimationFrame(()=>{const r=$('.opt.right'),v=$('#view');if(!r||!v)return;const fbTop=innerHeight-f.offsetHeight,/* 창이 아래에서 올라오는 중이라 최종 위치로 계산 */rb=r.getBoundingClientRect().bottom;
+  if(rb>fbTop-8){const w=$('.qwrap');if(w){/* 흔들림 애니메이션(transform)과 겹치지 않게 translate 속성을 써요 */w.style.transition='translate .35s ease';w.style.translate=`0 ${-Math.round(rb-fbTop+16)}px`}}})}
 function hit(){const b=$('#bossbar'),hp=$('#hp');SFX.hit();if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)}if(hp)hp.style.width=Math.max(0,Math.round((1-(L.idx+1)/L.qs.length)*100))+'%'}
 const SRSD=[0,1,3,7,14];
 function srsAdd(q){if(!q.key)return;const a=S.srs.find(x=>x.k===q.key);const clean=JSON.parse(JSON.stringify(q));delete clean._r;delete clean._srs;delete clean._tr;if(a){a.box=0;a.due=today();a.q=clean}else{S.srs.push({k:q.key,q:clean,box:0,due:today()});if(S.srs.length>40)S.srs.shift()}}

@@ -143,3 +143,11 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em}h2{font-size:23px}h3{font-size:18
 .rnote{background:rgba(255,255,255,.85);border-radius:18px;padding:10px 14px;font-weight:700;font-size:14px;color:var(--ink2);margin-bottom:8px}
 .rwrap .chip{padding:9px 14px;font-size:14px}
 .rcell b .cnt{font-size:inherit;font-weight:inherit;font-family:inherit}
+/* 말풍선이 알파이 몸을 가리지 않게: 그림 아래에 붙여요 */
+.scene{background:#fff}
+.scene .hello{position:relative;left:auto;right:auto;bottom:auto;margin:10px 12px 12px;background:#F3F7FF;box-shadow:none;backdrop-filter:none}
+.scene .hello:after{border-bottom-color:#F3F7FF}
+/* 위 배지 줄: 내려도 그림이 배지 사이로 비치지 않게 */
+.hud{background:linear-gradient(#F3F7FF 78%,rgba(243,247,255,0))}
+/* 아래 메뉴: 뒤 글자가 비쳐 지저분해 보이지 않게 */
+.tabs{background:rgba(255,255,255,.96)}

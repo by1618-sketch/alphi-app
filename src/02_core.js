@@ -10,9 +10,10 @@ const jongOf=s=>{const c=s.charCodeAt(s.length-1)-0xAC00;return c>=0&&c<11172?c%
 const josa=(w,a,b)=>w+(jongOf(w)?a:b);
 const SUBJ={ko:{n:'한글',e:'가',c:'ko'},ma:{n:'수학',e:'π',c:'ma'},en:{n:'영어',e:'A',c:'en'}};
 const YB=b=>b==='a'||b==='b';
+const SEED_ICO='<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><path d="M12 3c5 4 6 9 3.5 13.5C14 19 10 19 8.5 16.5 6 12 7 7 12 3z" fill="#C98A4B" stroke="#6B4423" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.5 7c-1.5 3-1.5 6 0 9" fill="none" stroke="#FFE2B8" stroke-width="1.5" stroke-linecap="round"/><path d="M12 3c.5-1.2 1.6-1.8 2.8-1.6" fill="none" stroke="#5BBF6A" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const BANDS=[
  {id:'a',n:'알반',e:'🥚',d:'0~2세 · 보호자와 함께 보고 듣는 짧은 놀이'},
- {id:'b',n:'씨앗반',e:'🌰',d:'만 3~4세 · 보호자와 함께 소리·그림 놀이'},
+ {id:'b',n:'씨앗반',e:SEED_ICO,d:'만 3~4세 · 보호자와 함께 소리·그림 놀이'},
  {id:'k',n:'새싹반',e:'🌱',d:'5~7세 · 글자와 숫자 첫걸음'},
  {id:'e12',n:'줄기반',e:'🌿',d:'초등 1~2학년'},
  {id:'e34',n:'나무반',e:'🌳',d:'초등 3~4학년'},
@@ -27,6 +28,7 @@ const DEF=()=>({v:2,name:'',band:'',pet:'alphi',xp:0,pieces:0,streak:0,last:'',t
 let S;
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(DEF(),JSON.parse(r))}catch(e){}
  if(!S)S=DEF();const d=DEF();for(const k of ['set','own','day','tot','subj'])S[k]=Object.assign({},d[k],S[k]);
+ if(S.seen&&S.name&&(!/[가-힣A-Za-z]/.test(S.name)||/[ㄱ-ㅎㅏ-ㅣ]/.test(S.name)))S.fixName=true;
  if(S.day.k!==dkey())S.day={k:dkey(),lessons:0,ok:0,rev:0,box:false}}
 let SAVEWARN=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!SAVEWARN){SAVEWARN=1;setTimeout(()=>{try{toast('이 기기에서는 기록을 저장할 수 없어요. 사생활 보호 모드라면 끄고 다시 열어 주세요')}catch(_){}},400)}}}
@@ -141,7 +143,7 @@ function scene(stage,o={}){const lit=Math.max(0,Math.min(5,stage));const L=lit/5
  <linearGradient id="bm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF3A6" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3A6" stop-opacity="0"/></linearGradient>
  <radialGradient id="sn" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6C2"/><stop offset="1" stop-color="#FFD866" stop-opacity="0"/></radialGradient></defs>
  <rect width="360" height="230" fill="url(#sk)"/>
- <circle cx="300" cy="46" r="${L>.4?44:30}" fill="url(#sn)"/><circle cx="300" cy="46" r="${L>.4?18:12}" fill="${L>.4?'#FFE27A':'#EDEBFF'}" stroke="#23264F" stroke-width="3"/>
+ ${L>.4?'<circle cx="300" cy="46" r="44" fill="url(#sn)"/><circle cx="300" cy="46" r="18" fill="#FFE27A" stroke="#23264F" stroke-width="3"/>':'<circle cx="300" cy="46" r="26" fill="#fff" opacity=".18"/><path d="M304 32a14 14 0 1 0 6 26a11 11 0 1 1-6-26z" fill="#FFF6D6" stroke="#23264F" stroke-width="3" stroke-linejoin="round"/>'}
  ${L<=.4?'<g fill="#fff" opacity=".8"><circle cx="40" cy="30" r="2"/><circle cx="110" cy="18" r="1.6"/><circle cx="200" cy="40" r="2"/><circle cx="260" cy="20" r="1.4"/></g>':''}
  <g fill="#fff" stroke="#23264F" stroke-width="3" stroke-linejoin="round"><path d="M30 70q4-20 26-18 8-14 26-6 18-2 20 18-4 10-24 8-12 6-26 0-20 4-22-2z"/><path d="M230 104q4-14 20-12 6-10 20-4 14 0 16 14-4 8-18 6-10 4-20 0-14 2-18-4z" opacity=".95"/></g>
  <polygon points="176,66 360,${34-L*10} 360,${112+L*10}" fill="url(#bm)" opacity="${beamOp}" style="animation:beam 3s infinite"/>

@@ -112,7 +112,7 @@ reset(){modal(`<h2>정말 지울까요?</h2><p>진행 상황, 친구, 모자, �
 doReset(){closeModal();try{localStorage.removeItem(KEY)}catch(e){}S=DEF();PAROK=false;go('story',{n:0})},
 storyNext(d){SFX.tap();go('story',{n:+d.n})},
 pickBand(d){const nm=$('#nm');cur.name=nm?nm.value:cur.name;cur.band=d.b;SFX.tap();render()},
-begin(){const nm=($('#nm').value||'').trim();if(!nm){toast('이름을 알려 줘요 🙂');return}if(!cur.band){toast('반을 골라 주세요');return}S.name=nm;S.band=cur.band;S.viewBand=cur.band;S.seen=true;if((cur.band==='b')&&!S.set.limit)S.set.limit=15;save();SFX.win();go('home');confetti(30)}
+begin(){const nm=($('#nm').value||'').trim();if(!nm){toast('이름을 알려 줘요 🙂');return}if(!/[가-힣A-Za-z]/.test(nm)||/[ㄱ-ㅎㅏ-ㅣ]/.test(nm)){toast('이름을 완성된 글자로 써 줘요 (예: 도윤)');return}if(!cur.band){toast('반을 골라 주세요');return}S.name=nm;delete S.fixName;S.band=cur.band;S.viewBand=cur.band;S.seen=true;if((cur.band==='b')&&!S.set.limit)S.set.limit=15;save();SFX.win();go('home');confetti(30)}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.tagName==='SELECT')return;const f=ACT[t.dataset.act];if(f){e.preventDefault();f(t.dataset,t,e)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.act==='limit'){S.set.limit=+t.value;save();toast(S.set.limit?`하루 ${S.set.limit}분으로 정했어요`:'시간 제한을 껐어요')}if(t.dataset&&t.dataset.act==='setband'){S.band=t.value;S.viewBand=t.value;save();toast(`${bandOf(t.value).n}으로 바꿨어요`)}});
@@ -120,6 +120,6 @@ document.addEventListener('input',e=>{if(e.target.id==='nm')cur.name=e.target.va
 try{speechSynthesis&&speechSynthesis.getVoices()}catch(e){}
 load();
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+Object.keys(ALIMG).map(k=>`<image id="al-${k}" width="320" height="360" href="${ALIMG[k]}"/>`).join('')+'</defs></svg><div id="app"><div id="view" tabindex="-1"></div><nav class="tabs hide" id="tabs" aria-label="메뉴"></nav></div>');
-cur=S.seen?{v:'home'}:{v:'story',n:0};render();
+/* 첫 화면 그리기는 src/99_boot.js에서: 뒤 파일들이 화면·탭을 덮어쓴 다음에 그려야 옛 디자인이 잠깐 보이지 않아요 */
 Object.assign(ACT,EXTRA_ACT);
 window.__ALPHI_TEST={get S(){return S},go,ACT,startUnit,makeLesson,UNITS,GEN,get L(){return L},render,mascot,scene};
