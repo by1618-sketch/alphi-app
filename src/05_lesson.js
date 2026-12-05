@@ -9,7 +9,8 @@ const minToday=()=>((S.hist[today()]||{}).m||0);
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#app').appendChild(e);setTimeout(()=>e.remove(),2500)}
 function modal(html){const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="mbox">${html}</div>`;$('#app').appendChild(m)}
 function closeModal(){const m=$('#modal');if(m)m.remove()}
-function confetti(n=46){const f=document.createElement('div');f.className='fx';const c=['🎉','⭐','✨','🟡','🔵','🔴','🟢','🟣'];f.innerHTML=Array.from({length:n},()=>`<i style="left:${rnd(100)}%;font-size:${rint(14,28)}px;animation-duration:${(1.8+Math.random()*1.8).toFixed(2)}s;animation-delay:${(Math.random()*.7).toFixed(2)}s">${pick(c)}</i>`).join('');$('#app').appendChild(f);setTimeout(()=>f.remove(),4200)}
+function confetti(n=46){if(typeof RM==='function'&&RM())return;const f=document.createElement('div');f.className='fx cf';n=Math.round(n*.7);const shapes=[BSTAR,BDOT,BDIA,(c)=>`<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="6" y="2" width="12" height="20" rx="3" fill="${c}" stroke="#23264F" stroke-width="1.6"/></svg>`];
+ f.innerHTML=Array.from({length:n},()=>{const sz=rint(11,19);return `<i style="left:${rnd(100)}%;width:${sz}px;height:${sz}px;animation-duration:${(1.6+Math.random()*1.4).toFixed(2)}s;animation-delay:${(Math.random()*.6).toFixed(2)}s">${pick(shapes)(pick(BCOL))}</i>`}).join('');$('#app').appendChild(f);setTimeout(()=>f.remove(),3600)}
 const unitList=(s,b)=>ORDER[s][b];
 const starsOf=id=>(S.units[id]||{}).s||0;
 const unlocked=u=>u.i===0||starsOf(unitList(u.s,u.b)[u.i-1].id)>=1;

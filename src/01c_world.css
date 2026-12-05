@@ -167,3 +167,5 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em}h2{font-size:23px}h3{font-size:18
 .burst .ring{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #2FBF7F;opacity:.8;animation:ringout .55s ease-out forwards}
 @keyframes ringout{to{transform:scale(5.5);opacity:0;border-width:1px}}
 @media(prefers-reduced-motion:reduce){.burst .ring{display:none}}
+/* 결과 화면 색종이: 글자를 덜 가리게 작고 투명하게 */
+.fx.cf i{opacity:.9}.fx.cf i svg{display:block}
