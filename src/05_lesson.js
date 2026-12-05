@@ -33,7 +33,7 @@ function startReview(){const d=S.srs.filter(x=>x.due<=today());if(!d.length){mod
 function startPractice(){closeModal();const b=S.viewBand||S.band||'k',mix=[];for(const s of Object.keys(PATHS))for(const u of ORDER[s][b]){if(u.boss)continue;if(starsOf(u.id)>=1||u.i<2)if(u.gen!=='k_trace'&&u.gen!=='e_trace')mix.push([u.gen,u.p])}
  const u={id:'practice',t:'랜덤 연습',s:'ko',b,gen:'mix',mix,n:8,ic:'🎲',review:true};L=mkLesson(u,makeLesson(u));setQ();go('lesson')}
 /* ---------- 렌더 ---------- */
-function heartsH(){if(L.u.b==='a')return '<div class="hearts"></div>';if(!L.limited)return `<div class="hearts" id="hearts">♾️</div>`;return `<div class="hearts" id="hearts">${Array.from({length:L.max},(_,i)=>i<L.hearts?emi('❤️'):art('r_broken','a3 dead')).join('')}</div>`}
+function heartsH(){if(L.u.b==='a')return '<div class="hearts"></div>';if(!L.limited)return `<div class="hearts free" id="hearts"></div>`;return `<div class="hearts" id="hearts">${Array.from({length:L.max},(_,i)=>i<L.hearts?emi('❤️'):art('r_broken','a3 dead')).join('')}</div>`}
 function lessonHTML(){const u=L.u,q=L.q,pct=Math.round(L.idx/L.qs.length*100);
  const boss=u.boss?`<div class="boss" id="bossbar"><div class="bm">${emi(u.ic)}</div><div style="flex:1"><div style="font-size:15px;margin-bottom:4px">${u.t}</div><div class="hp"><i id="hp" style="width:${Math.round((1-L.idx/L.qs.length)*100)}%"></i></div></div></div>`:'';
  const head=`<div class="lhead"><button class="x" data-act="quit" aria-label="나가기">✕</button><div class="prog"><i style="width:${pct}%"></i></div>${heartsH()}</div>`;
