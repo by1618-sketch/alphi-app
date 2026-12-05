@@ -37,7 +37,7 @@ const lvOf=xp=>Math.floor(Math.sqrt(xp/30))+1, lvNeed=l=>30*l*l;
 /* ---------- 사운드 · 음성 ---------- */
 let AC;
 function tone(f,d,type='sine',v=.12,delay=0){if(!S.set.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
-const SFX={tap(){tone(520,.05,'triangle',.06)},ok(){tone(660,.12,'triangle',.13);tone(990,.22,'triangle',.12,.09)},no(){tone(190,.28,'sawtooth',.07);tone(150,.3,'sawtooth',.06,.1)},
+const SFX={tap(){tone(520,.05,'triangle',.06)},ok(){const c=(typeof L!=='undefined'&&L&&L.combo)||1,n=Math.min(Math.max(c-1,0),6),b=[523,587,659,784,880,1047,1175][n];tone(b,.13,'triangle',.13);tone(b*1.5,.24,'triangle',.11,.08);if(c>=3)tone(b*2,.22,'sine',.08,.16)},no(){tone(262,.16,'sine',.1);tone(196,.28,'sine',.09,.12)},
  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.11))},coin(){tone(1200,.08,'square',.05);tone(1600,.14,'square',.05,.07)},hit(){tone(300,.1,'square',.08);tone(120,.2,'sawtooth',.08,.05)}};
 function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 /* 음성 선택: 기기에 있는 음성 중 자연스러운 것을 우선(이름 점수 + 기기 내장 우대) */

@@ -8,9 +8,15 @@ let LASTV='';
 ACT.opt=function(d){const i=+d.i,q=L.q;if(L.fb)return;SFX.tap();L.selSub=i;if(YB(L.u.b)||L.u.b==='k'){answer(i===q.ans);return}
  L.sel=i;document.querySelectorAll('.opts .opt').forEach((b,k)=>{b.classList.toggle('sel',k===i);if(k===i){b.classList.remove('tapfx');void b.offsetWidth;b.classList.add('tapfx')}});
  const c=document.querySelector('[data-act=check]');if(c)c.removeAttribute('disabled')};
-function burst(x,y,n=14,em=['✨','⭐','💛','🌟']){if(RM())return;const f=document.createElement('div');f.className='burst';f.style.left=x+'px';f.style.top=y+'px';
- f.innerHTML=Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+Math.random()*.4,r=60+Math.random()*60;return `<i style="--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;font-size:${rint(14,24)}px;animation-delay:${(Math.random()*.08).toFixed(2)}s">${pick(em)}</i>`}).join('');
- document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
+const BCOL=['#FFC93C','#FF7A66','#5B8DEF','#2FBF7F','#B98BFF'];
+const BSTAR=c=>`<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="${c}" stroke="#23264F" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const BDOT=c=>`<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="8" fill="${c}" stroke="#23264F" stroke-width="1.6"/></svg>`;
+const BDIA=c=>`<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l7 10-7 10-7-10z" fill="${c}" stroke="#23264F" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function burst(x,y,n=14,em){if(RM())return;const fire=em&&em.includes('🔥');const f=document.createElement('div');f.className='burst';f.style.left=x+'px';f.style.top=y+'px';
+ f.innerHTML=`<b class="ring"></b>`+Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+Math.random()*.4,r=70+Math.random()*70,sz=rint(16,28),c=pick(BCOL);
+  const shape=fire&&i%3===0?IC.fire:pick([BSTAR,BDOT,BDIA,BSTAR])(c);
+  return `<i style="--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;width:${sz}px;height:${sz}px;animation-delay:${(Math.random()*.08).toFixed(2)}s">${shape}</i>`}).join('');
+ document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
 function anchorEl(){const q=L.q;if(q.t==='choice'){const e=document.querySelector(`.opts .opt[data-i="${L.selSub}"]`);if(e)return e}
  return document.querySelector('.ans')||document.querySelector('.slots')||document.querySelector('.qwrap')}
 {const _answer=answer;answer=function(ok){if(L.fb)return;const el=anchorEl(),r=el&&el.getBoundingClientRect();_answer(ok);
